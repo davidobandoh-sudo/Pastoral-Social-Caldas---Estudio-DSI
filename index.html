@@ -151,6 +151,7 @@ mark{background:var(--goldbg);color:inherit}
  .scene .fug{animation:fug 13s linear infinite}@keyframes fug{0%,84%{opacity:0;transform:translate(0,0) scale(.5)}87%{opacity:1}97%,100%{opacity:0;transform:translate(160px,56px) scale(1)}}
  .scene .vuelo{animation:vuelo 70s linear infinite}@keyframes vuelo{from{transform:translate(-330px,6px)}50%{transform:translate(20px,-6px)}to{transform:translate(380px,4px)}}
  .scene .ala{animation:ala .55s ease-in-out infinite alternate}@keyframes ala{from{transform:scaleY(1)}to{transform:scaleY(-.45)}}
+ .scene .kb{animation:kb 48s ease-in-out infinite alternate}@keyframes kb{from{transform:scale(1)}to{transform:scale(1.06)}}
  .scene .lc{animation:lc 6s ease-in-out infinite}@keyframes lc{0%,100%{opacity:0;transform:translate(0,0)}35%{opacity:var(--o)}55%{transform:translate(var(--dx),var(--dy));opacity:var(--o)}80%{opacity:0}}}
 #splash{position:fixed;inset:0;z-index:99;background:#0e2f26;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .4s;overflow:hidden}
 #splash.out{opacity:0;pointer-events:none}
@@ -2797,7 +2798,26 @@ function cafe(r,L,y0,rows,gap,sz,W,cb,cl,red){let A='',B='',Rj='';
 function arbol(x,y,s,c,l,tow){const K=[[0,-1.25,.5],[-.36,-1,.38],[.37,-1.02,.4],[-.13,-1.58,.36],[.2,-1.48,.34],[-.5,-1.3,.26],[.52,-1.32,.25]];let a='',b='';
  for(const[u,v,q] of K){a+=circ(x+u*s,y+v*s,q*s);b+=circ(x+u*s+tow*q*s*.22,y+v*s-q*s*.18,q*s*.66)}
  return `<path d="M${_f(x-s*.07)} ${_f(y+1)}L${_f(x-s*.035)} ${_f(y-s*.95)}L${_f(x+s*.035)} ${_f(y-s*.95)}L${_f(x+s*.07)} ${_f(y+1)}Z" fill="${c}"/><path d="${a}" fill="${c}"/><path d="${b}" fill="${l}" opacity=".5"/>`}
-function scene(seed,H=150,e=''){const r=rng(seed*7919+13),W=640,id='g'+(++SID),n=new Date(),
+/* Paisaje pintado de la diócesis (seis horas del día) con capas animadas encima */
+const PAIS={noche:{br:.06,lz:1,es:1,luna:[.588,.11],lu:[[.15,.48],[.29,.53],[.7,.37],[.75,.35],[.8,.36],[.86,.38]]},alba:{sol:[.51,.355],br:.32},manana:{sol:[.0,.36],br:.2,av:1},dia:{br:.12,av:1},tarde:{sol:[.79,.33],br:.22,av:1},ocaso:{lz:1,es:.5,br:.25}};
+function scene(seed,H=150,e=''){const W=640,id='g'+(++SID),n=new Date(),fr=scene.franja||banda(n.getHours()+n.getMinutes()/60),C=CIELO[fr],P=PAIS[fr],r=rng(seed*7919+13),
+ Wi=H<200?720:800,Hi=Wi*.5625,x0=W-Wi,y0=Math.max(H-Hi,Math.min(0,H*.5-(H<120?.46:H<200?.5:.47)*Hi)),X=u=>_f(x0+u*Wi),Y=v=>_f(y0+v*Hi);
+ let o='';
+ if(P.sol)o+=`<circle class="halo" style="transform-origin:${X(P.sol[0])}px ${Y(P.sol[1])}px" cx="${X(P.sol[0])}" cy="${Y(P.sol[1])}" r="${_f(Wi*.16)}" fill="url(#${id}h)"/>`;
+ if(P.luna)o+=`<circle class="halo" style="transform-origin:${X(P.luna[0])}px ${Y(P.luna[1])}px" cx="${X(P.luna[0])}" cy="${Y(P.luna[1])}" r="${_f(Wi*.07)}" fill="url(#${id}h)"/>`;
+ if(P.es){for(let i=0;i<46;i++){const u=r(),v=r()*(fr==='noche'?.3:.16),rr=.4+r()*r()*1.3,op=((.3+r()*.7)*P.es).toFixed(2);o+=`<circle class="tw" style="--o:${op};animation-delay:${(r()*7).toFixed(2)}s;animation-duration:${(3+r()*4).toFixed(1)}s" cx="${X(u)}" cy="${Y(v)}" r="${rr.toFixed(1)}" fill="#f4f7ff" opacity="${op}"/>`}
+  for(let i=0;i<2;i++)o+=`<g transform="translate(${X(.15+i*.42+r()*.1)} ${Y(.04+r()*.12)})"><g class="fug" style="animation-delay:${i*6.5+2}s"><path d="M0 0l40 14" stroke="url(#${id}f)" stroke-width="1.6" stroke-linecap="round"/><circle cx="40" cy="14" r="1.4" fill="#fff"/></g></g>`}
+ if(P.lu)for(const[u,v] of P.lu)o+=`<circle class="tw" style="--o:.9;animation-delay:${(r()*4).toFixed(1)}s" cx="${X(u)}" cy="${Y(v)}" r="1.1" fill="#ffd98a"/>`;
+ /* neblina que corre por el valle */
+ const nb=(v,h,op,d)=>`<g class="brz" style="animation-delay:${d}s"><g class="bruma"><ellipse cx="${X(.52)}" cy="${Y(v)}" rx="${_f(Wi*.42)}" ry="${_f(Hi*h)}" fill="${mez(C.hc,'#ffffff',.6)}" opacity="${op}" filter="url(#${id}b2)"/></g></g>`;
+ o+=nb(.5,.045,((P.br||.14)*1.4).toFixed(2),0)+nb(.58,.03,((P.br||.14)*1.1).toFixed(2),-14);
+ if(P.lz){o+=[[.628,.612,2.4],[.675,.667,2],[.697,.667,2]].map(([u,v,k],i)=>`<circle class="tw" style="--o:.85;animation-duration:${(2.2+i*.6).toFixed(1)}s" cx="${X(u)}" cy="${Y(v)}" r="${_f(k*3.2)}" fill="#ffc35a" opacity=".8" filter="url(#${id}b)"/>`).join('');
+  for(let i=0;i<14;i++){const op=(.5+r()*.5).toFixed(2);o+=`<circle class="lc" style="--o:${op};--dx:${_f((r()-.5)*36)}px;--dy:${_f(-4-r()*12)}px;animation-delay:${(-r()*7).toFixed(1)}s;animation-duration:${(5+r()*4).toFixed(1)}s" cx="${X(.2+r()*.65)}" cy="${Y(.72+r()*.22)}" r="${_f(.9+r()*.7)}" fill="#e8ff9a" opacity="${op}"/>`}}
+ if(P.av){const bx=W*(.25+r()*.3),by=H*.22;let a='';for(let i=0;i<6;i++){const x=bx+i*15+(r()-.5)*7,y=by+Math.abs(i-2.5)*4.5+(r()-.5)*3,q=Math.max(.6,1-i*.06);
+  a+=`<path class="ala" style="animation-delay:${(-r()*.8).toFixed(2)}s" d="M${_f(x-6*q)} ${_f(y)}Q${_f(x-2.8*q)} ${_f(y-3.6*q)} ${_f(x)} ${_f(y)}Q${_f(x+2.8*q)} ${_f(y-3.6*q)} ${_f(x+6*q)} ${_f(y)}" stroke-width="${_f(1.2*q)}"/>`}
+  o+=`<g class="vuelo" style="animation-delay:${(-r()*30).toFixed(1)}s"><g fill="none" stroke="#24363a" stroke-linecap="round" opacity=".55">${a}</g></g>`}
+ return `<svg class="scene" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${C.s.map((c,i)=>`<stop offset="${[0,.42,.78,1][i]}" stop-color="${c}"/>`).join('')}</linearGradient><radialGradient id="${id}h" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${C.hc}" stop-opacity=".55"/><stop offset=".4" stop-color="${C.hc}" stop-opacity=".18"/><stop offset="1" stop-color="${C.hc}" stop-opacity="0"/></radialGradient><linearGradient id="${id}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient><filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter><filter id="${id}b2" x="-10%" y="-200%" width="120%" height="500%"><feGaussianBlur stdDeviation="6"/></filter></defs><rect width="${W}" height="${H}" fill="url(#${id})"/><g class="kb" style="transform-origin:${X(.6)}px ${Y(.5)}px"><image href="img/pa-${fr}.webp" x="${_f(x0)}" y="${_f(y0)}" width="${Wi}" height="${Hi}" preserveAspectRatio="xMidYMid slice"/>${o}</g>${e?`<g transform="translate(${W/2+96} ${H*.08}) scale(3.1)" fill="none" stroke="#f3e3bd" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" opacity=".92">${EMB[e]}</g>`:''}</svg>`}
+function sceneDibujo(seed,H=150,e=''){const r=rng(seed*7919+13),W=640,id='g'+(++SID),n=new Date(),
  C=CIELO[scene.franja||banda(n.getHours()+n.getMinutes()/60)],noc=C.astro==='luna',
  sx=Math.max(96,Math.min(W-96,120+r()*400)),sy=H*C.sy,R=H*.15,bl=Math.max(.8,H*.006),tow=sx<W/2?-1:1,hor=C.s[3],
  lit=(c,t)=>mez(c,C.hc,t),dk=(c,t)=>mez(c,'#050a0e',t);
@@ -3067,7 +3087,7 @@ R.inicio=()=>{const L=LIT.hoy(),pal=palabraHoy(),lec=lecturasCache()[L.fecha]||n
  </div></div>
  ${nueva?'':`<div class="sec"><div class="row"><h3>Pendiente</h3><button class="lnk" data-go="avance">Mi camino · ${T.gen} %</button></div>${P.length?`<div class="stack">${P.map(liCard).join('')}</div>`:'<div class="card sem ok"><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">No tienes nada a medias. Buen momento para leer algo nuevo o para orar con calma.</div></div>'}</div>`}
  ${sello()}</div>`};
-const VER='3.2';const VERV='1.0';
+const VER='3.3';const VERV='1.0';
 function fichaLlena(n){const f=COPFICHAS[+n-1];if(!f)return false;const v=(S.fich&&S.fich[f[0]])||{};return Object.keys(v).length>0}
 function stats(){
  const totF=FL.length, leidas=FL.filter(f=>S.read[`f-${f.c}-${f.i}`]).length;
