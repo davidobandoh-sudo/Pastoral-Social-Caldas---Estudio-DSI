@@ -114,7 +114,7 @@ mark{background:var(--goldbg);color:inherit}
 :root[data-theme="dark"] .chip.sel{color:#0d1f1a}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip.sel{color:#0d1f1a}}
 .crisis{border-color:var(--gold);margin-bottom:10px}
-.scene{display:block;width:100%}.hero .scene{height:150px}
+.scene{display:block;width:100%}.hero .scene{height:auto;aspect-ratio:16/9;max-height:380px}
 .emb{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .cemb{width:48px;height:48px;border-radius:50%;background:var(--pine);color:#e7c078;display:grid;place-items:center;flex:none}
 .banner{position:relative;background:var(--pine);color:#f8f3e4}.banner .scene{height:170px}
@@ -191,7 +191,6 @@ mark{background:var(--goldbg);color:inherit}
  .pad{padding:0 26px}
  .top{padding:13px 22px;min-height:60px}
  .top h2{font-size:21px}
- .hero .scene{height:200px}
  .hero h1{font-size:40px}
  .hero p{font-size:17px;max-width:46ch}
  .herot{padding:26px 26px 8px}
@@ -2801,7 +2800,7 @@ function arbol(x,y,s,c,l,tow){const K=[[0,-1.25,.5],[-.36,-1,.38],[.37,-1.02,.4]
 /* Paisaje pintado de la diócesis (seis horas del día) con capas animadas encima */
 const PAIS={noche:{br:.06,lz:1,es:1,luna:[.588,.11],lu:[[.15,.48],[.29,.53],[.7,.37],[.75,.35],[.8,.36],[.86,.38]]},alba:{sol:[.51,.355],br:.32},manana:{sol:[.0,.36],br:.2,av:1},dia:{br:.12,av:1},tarde:{sol:[.79,.33],br:.22,av:1},ocaso:{lz:1,es:.5,br:.25}};
 function scene(seed,H=150,e=''){const W=640,id='g'+(++SID),n=new Date(),fr=scene.franja||banda(n.getHours()+n.getMinutes()/60),C=CIELO[fr],P=PAIS[fr],r=rng(seed*7919+13),
- Wi=H<200?720:800,Hi=Wi*.5625,x0=W-Wi,y0=Math.max(H-Hi,Math.min(0,H*.5-(H<120?.46:H<200?.5:.47)*Hi)),X=u=>_f(x0+u*Wi),Y=v=>_f(y0+v*Hi);
+ Wi=H>=360?640:H<200?720:800,Hi=Wi*.5625,x0=W-Wi,y0=Math.max(H-Hi,Math.min(0,H*.5-(H<120?.46:H<200?.5:.47)*Hi)),X=u=>_f(x0+u*Wi),Y=v=>_f(y0+v*Hi);
  let o='';
  if(P.sol)o+=`<circle class="halo" style="transform-origin:${X(P.sol[0])}px ${Y(P.sol[1])}px" cx="${X(P.sol[0])}" cy="${Y(P.sol[1])}" r="${_f(Wi*.16)}" fill="url(#${id}h)"/>`;
  if(P.luna)o+=`<circle class="halo" style="transform-origin:${X(P.luna[0])}px ${Y(P.luna[1])}px" cx="${X(P.luna[0])}" cy="${Y(P.luna[1])}" r="${_f(Wi*.07)}" fill="url(#${id}h)"/>`;
@@ -3070,7 +3069,7 @@ R.inicio=()=>{const L=LIT.hoy(),pal=palabraHoy(),lec=lecturasCache()[L.fecha]||n
  const nueva=!S.last&&!Object.keys(S.read).length&&!COPPASOS.some(x=>fichaLlena(x[10]));
  const sig=sigueDonde(),P=nueva?[]:pendientes(sig);
  return `<div class="hero"><div class="herot"><div><div class="eyebrow brandline"><img src="${LOGO_C}" alt="">Pastoral Social · Cáritas Diocesana</div><h1>Cuidar, servir y transformar</h1>${nueva?'<p>Doctrina Social, formación de los COPPAS y oración, para toda la comunidad de la Diócesis de Caldas.</p>':''}</div><button class="ic" data-go="buscar" aria-label="Buscar">${ic('find')}</button></div>
- ${scene(7,nueva?150:96)}</div>
+ ${scene(7,360)}</div>
  <div class="pad fade">
  ${sig?`<button class="card go sigue" data-go="${sig.go}"><span class="cemb">${emb(sig.e)}</span><span class="sgt"><span class="tag">Sigue donde ibas</span><h4>${esc(sig.t)}</h4><span class="meta">${esc(sig.m)}</span></span><i aria-hidden="true">→</i></button>`
  :`<div class="card bienv"><span class="tag">${nueva?'Bienvenida':'Por dónde seguir'}</span><h3>${nueva?'Qué bueno que estés aquí':'Elige por dónde seguir'}</h3>${nueva?'<p>Esta aplicación acompaña a quienes sirven en la Pastoral Social: para aprender, para organizar el comité y para orar. No hay un orden obligado: empieza por lo que más te sirva hoy.</p>':''}
@@ -3087,7 +3086,7 @@ R.inicio=()=>{const L=LIT.hoy(),pal=palabraHoy(),lec=lecturasCache()[L.fecha]||n
  </div></div>
  ${nueva?'':`<div class="sec"><div class="row"><h3>Pendiente</h3><button class="lnk" data-go="avance">Mi camino · ${T.gen} %</button></div>${P.length?`<div class="stack">${P.map(liCard).join('')}</div>`:'<div class="card sem ok"><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">No tienes nada a medias. Buen momento para leer algo nuevo o para orar con calma.</div></div>'}</div>`}
  ${sello()}</div>`};
-const VER='3.3';const VERV='1.0';
+const VER='3.4';const VERV='1.0';
 function fichaLlena(n){const f=COPFICHAS[+n-1];if(!f)return false;const v=(S.fich&&S.fich[f[0]])||{};return Object.keys(v).length>0}
 function stats(){
  const totF=FL.length, leidas=FL.filter(f=>S.read[`f-${f.c}-${f.i}`]).length;
