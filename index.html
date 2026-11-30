@@ -312,10 +312,6 @@ mark{background:var(--goldbg);color:inherit}
 .cdot{flex:0 0 14px;width:14px;height:14px;border-radius:50%;margin-top:4px;box-shadow:0 0 0 3px var(--sage)}
 .cdot.verde{background:#2f7d4f}.cdot.morado{background:#6b4c8a}.cdot.blanco{background:#f4efe2;border:1px solid var(--line)}
 .cdot.rojo{background:#b63a30}.cdot.rosa{background:#d08ca0}
-.banner.lit::after{content:"";position:absolute;inset:0;pointer-events:none}
-.banner.lit.morado::after{background:linear-gradient(180deg,rgba(80,52,110,.30),transparent 60%)}
-.banner.lit.rojo::after{background:linear-gradient(180deg,rgba(150,40,34,.28),transparent 60%)}
-.banner.lit.blanco::after{background:linear-gradient(180deg,rgba(236,220,178,.26),transparent 60%)}
 .det.orc summary{display:flex;flex-direction:column;gap:2px}
 .det.orc summary small{font:400 14px var(--ui);color:var(--ink2)}
 .ptxt{margin-top:8px;font:calc(17.5px*var(--fs))/1.7 var(--read);color:var(--ink)}
@@ -3099,7 +3095,7 @@ R.inicio=()=>{const L=LIT.hoy(),pal=palabraHoy(),lec=lecturasCache()[L.fecha]||n
  </div></div>
  ${nueva?'':`<div class="sec"><div class="row"><h3>Pendiente</h3><button class="lnk" data-go="avance">Mi camino · ${T.gen} %</button></div>${P.length?`<div class="stack">${P.map(liCard).join('')}</div>`:'<div class="card sem ok"><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">No tienes nada a medias. Buen momento para leer algo nuevo o para orar con calma.</div></div>'}</div>`}
  ${sello()}</div>`};
-const VER='3.7';const VERV='1.0';
+const VER='3.8';const VERV='1.0';
 function fichaLlena(n){const f=COPFICHAS[+n-1];if(!f)return false;const v=(S.fich&&S.fich[f[0]])||{};return Object.keys(v).length>0}
 function stats(){
  const totF=FL.length, leidas=FL.filter(f=>S.read[`f-${f.c}-${f.i}`]).length;
@@ -3334,29 +3330,50 @@ let LEE={};
 const VIC={play:'<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/>',pausa:'<path d="M8 5.5v13M16 5.5v13"/>',sigue:'<path d="M7 5l12 7-12 7z"/>',para:'<rect x="6" y="6" width="12" height="12" rx="1.5"/>'};
 const ORD=['Primera','Segunda','Tercera','Cuarta','Quinta','Sexta','Séptima','Octava','Novena','Décima','Undécima','Duodécima','Decimotercera','Decimocuarta'];
 const vic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${VIC[n]}</svg>`;
-const VELS=[[.8,'despacio'],[.95,'normal'],[1.1,'ligera']];
-const vozVelI=()=>{const r=(S.voz&&S.voz.r)||.95;const i=VELS.findIndex(x=>x[0]===r);return i<0?1:i};
+const VELS=[[.82,'despacio'],[.94,'normal'],[1.08,'ligera']];
+const vozVelI=()=>{const r=(S.voz&&S.voz.r)||.94;const i=VELS.findIndex(x=>x[0]===r);return i<0?1:i};
+/* La voz más natural que tenga el teléfono: primero las neuronales o «mejoradas», luego las de Google, luego el resto.
+   Si una voz que necesita internet falla, se pasa sola a una del teléfono y retoma la frase. */
+const vozRk=v=>{const l=String(v.lang||'').replace('_','-').toLowerCase();if(!/^es(-|$)/.test(l))return 999;const nm=String(v.name||'');
+ let k=['es-co','es-419','es-mx','es-us'].includes(l)?0:l==='es-es'?6:3;
+ if(/natural|neural|online|enhanced|premium|mejorad|siri|wavenet|studio/i.test(nm))k-=40;if(/google/i.test(nm))k-=20;
+ if(/paulina|m[oó]nica|sabina|salom[eé]|gonzalo|dalia|jorge|ximena|camila|lorenzo/i.test(nm))k-=8;if(/compact|eloquence|espeak|robot/i.test(nm))k+=30;return k};
 function vozCarga(){if(!VZ.ok)return;let L=[];try{L=speechSynthesis.getVoices()||[]}catch(e){}
- const pref=['es-co','es-419','es-us','es-mx'],rk=v=>{const l=String(v.lang||'').replace('_','-').toLowerCase();if(!/^es(-|$)/.test(l))return 99;const i=pref.indexOf(l);return (i<0?pref.length:i)+(v.localService?0:50)};   // primero las voces que funcionan sin internet
- const es=L.filter(v=>rk(v)<99).sort((a,b)=>rk(a)-rk(b));
- VZ.hay=L.length>0;VZ.voz=es[0]||null;document.body.classList.toggle('voz',VZ.hay)}
+ const es=L.filter(v=>vozRk(v)<999).sort((a,b)=>vozRk(a)-vozRk(b));VZ.lista=es;
+ const n=S.voz&&S.voz.n;VZ.voz=(n&&es.find(v=>v.name===n))||es[0]||null;
+ VZ.hay=L.length>0;document.body.classList.toggle('voz',VZ.hay)}
+const vozNom=v=>{if(!v)return 'del teléfono';const t=String(v.name).replace(/^(Microsoft|Google|Apple)\s+/i,'').replace(/\s*(Online)?\s*\(Natural\).*$/i,'').replace(/\s*[-–(].*$/,'').trim();return (t||'del teléfono').slice(0,18)};
+function vozOtra(){const L=VZ.lista||[];if(L.length<2)return;const i=L.indexOf(VZ.voz);VZ.voz=L[(i+1)%L.length];S.voz=S.voz||{on:1};S.voz.n=VZ.voz.name;save();
+ if(VZ.k&&!VZ.p){VZ.gen++;try{speechSynthesis.cancel()}catch(e){}vozDi(true)}vozPinta()}
+/* Lectura más humana: citas bíblicas y siglas dichas como se dicen */
+const LIBV={Gn:'Génesis',Ex:'Éxodo',Lv:'Levítico',Dt:'Deuteronomio',Is:'Isaías',Jr:'Jeremías',Lam:'Lamentaciones',Ez:'Ezequiel',Os:'Oseas',Am:'Amós',Mi:'Miqueas',Sal:'Salmo',Prov:'Proverbios',Pr:'Proverbios',Eclo:'Eclesiástico',Sab:'Sabiduría',Tb:'Tobías',Mt:'Mateo',Mc:'Marcos',Lc:'Lucas',Jn:'Juan',Hch:'Hechos de los Apóstoles',Rm:'Romanos',Ga:'Gálatas',Gál:'Gálatas',Ef:'Efesios',Flp:'Filipenses',Col:'Colosenses',St:'Santiago',Sant:'Santiago',Hb:'Hebreos',Heb:'Hebreos',Ap:'Apocalipsis',Tit:'Tito',So:'Sofonías',Sof:'Sofonías',Za:'Zacarías',Mal:'Malaquías',Bar:'Baruc',Jl:'Joel'};
+const ORDV={1:'primera carta',2:'segunda carta'},CARV={Co:'a los Corintios',Cor:'a los Corintios',Ts:'a los Tesalonicenses',Tes:'a los Tesalonicenses',Tm:'a Timoteo',Tim:'a Timoteo',Pe:'de Pedro',Pd:'de Pedro',Jn:'de Juan'};
+const versos=(v,w)=>w?'versículos '+v+' al '+w:'versículo '+v;
+function hablable(t){return String(t)
+ .replace(/\b([12])\s?(Co|Cor|Ts|Tes|Tm|Tim|Pe|Pd|Jn)\s+(\d+),\s?(\d+)(?:\s?[-–]\s?(\d+))?/g,(m,o,b,c,v,w)=>`${ORDV[o]} ${CARV[b]}, capítulo ${c}, ${versos(v,w)}`)
+ .replace(/(^|[^\wÁÉÍÓÚáéíóúñ])(Gn|Ex|Lv|Dt|Is|Jr|Lam|Ez|Os|Am|Mi|Sal|Prov|Pr|Eclo|Sab|Tb|Mt|Mc|Lc|Jn|Hch|Rm|Gál|Ga|Ef|Flp|Col|Sant|St|Heb|Hb|Ap|Tit|Sof|So|Za|Mal|Bar|Jl)\s+(\d+)(?:\s?\(\d+\))?,\s?(\d+)(?:\s?[-–]\s?(\d+))?/g,(m,p,b,c,v,w)=>`${p}${LIBV[b]} ${b==='Sal'?c:'capítulo '+c}, ${versos(v,w)}`)
+ .replace(/\bDSI\b/g,'Doctrina Social de la Iglesia').replace(/\bDOCAT\b/g,'Docat').replace(/\bCOPPAS\b/g,'Copas').replace(/\bn\.\s?[oº°]\s?/gi,'número ').replace(/\b[Cc]f\.\s?/g,'ver ').replace(/\bp\.\s?ej\./gi,'por ejemplo')
+ .replace(/\s+/g,' ')}
 function trozos(P){const out=[];(P||[]).filter(Boolean).forEach(p=>String(p).replace(/[«»*_]/g,'').replace(/\s*—\s*/g,', ').split(/\n\s*\n/).forEach(l=>{l=l.split('\n').map(x=>x.trim().replace(/^,\s*/,'')).filter(Boolean).map(x=>/[.,;:!?…]$/.test(x)?x:x+',').join(' ').replace(/,$/,'.');if(!l)return;
-  let cur='';(l.match(/[^.!?…;]+[.!?…;]*\s*/g)||[l]).forEach(f=>{
+  l=hablable(l);let cur='';(l.match(/[^.!?…;]+[.!?…;]*\s*/g)||[l]).forEach(f=>{
    while(f.length>230){let c=f.lastIndexOf(', ',230);if(c<60)c=f.lastIndexOf(' ',230);if(c<60)c=230;if(cur){out.push(cur.trim());cur=''}out.push(f.slice(0,c+1).trim());f=f.slice(c+1)}
    if((cur+f).length>230){out.push(cur.trim());cur=f}else cur+=f});
-  if(cur.trim())out.push(cur.trim())}));return out}
-function vozDi(espera){const g=++VZ.gen;if(VZ.i>=VZ.q.length){vozPara();return}
- const u=new SpeechSynthesisUtterance(VZ.q[VZ.i]);if(VZ.voz){u.voice=VZ.voz;u.lang=VZ.voz.lang}else u.lang='es-CO';
- u.rate=VELS[vozVelI()][0];u.onend=()=>{if(g!==VZ.gen)return;VZ.i++;vozDi()};u.onerror=()=>{if(g!==VZ.gen)return;vozPara()};
+  if(cur.trim())out.push(cur.trim());if(out.length&&!out[out.length-1].endsWith('\n'))out[out.length-1]+='\n'}));return out}
+function vozDi(espera,pausa){const g=++VZ.gen;if(VZ.i>=VZ.q.length){vozPara();return}
+ const txt=VZ.q[VZ.i],u=new SpeechSynthesisUtterance(txt.trim());if(VZ.voz){u.voice=VZ.voz;u.lang=VZ.voz.lang}else u.lang='es-CO';
+ u.rate=VELS[vozVelI()][0];u.pitch=1;u.volume=1;
+ u.onend=()=>{if(g!==VZ.gen)return;VZ.i++;vozDi(false,txt.endsWith('\n')?650:200)};   // respiro entre frases y uno más largo entre párrafos
+ u.onerror=e=>{if(g!==VZ.gen)return;const er=e&&e.error;if(er==='interrupted'||er==='canceled')return;
+  const loc=(VZ.lista||[]).find(v=>v.localService&&v!==VZ.voz);if(VZ.voz&&!VZ.voz.localService&&loc){VZ.voz=loc;vozDi(true);vozPinta()}else vozPara()};
  VZ.u=u;   // se guarda la referencia: algunos Chrome la pierden y nunca avisan del final
- const di=()=>{if(g===VZ.gen)try{speechSynthesis.speak(u)}catch(e){vozPara()}};espera?setTimeout(di,90):di()}
+ const di=()=>{if(g===VZ.gen)try{speechSynthesis.speak(u)}catch(e){vozPara()}};pausa?setTimeout(di,pausa):espera?setTimeout(di,90):di()}
 function vozLee(k){const f=LEE[k];if(!VZ.ok||!f)return;const hablaba=!!VZ.k;VZ.gen++;try{speechSynthesis.cancel()}catch(e){}
  VZ.k=k;VZ.v=view();VZ.q=trozos(f());VZ.i=0;VZ.p=false;S.voz=S.voz||{};if(!S.voz.on){S.voz.on=1;save()}vozDi(hablaba);vozPinta()}
 function vozPausa(){if(!VZ.k)return;if(VZ.p){VZ.p=false;vozDi(true)}else{VZ.p=true;VZ.gen++;try{speechSynthesis.cancel()}catch(e){}}vozPinta()}
 function vozPara(){VZ.gen++;const habia=VZ.k;VZ.k='';VZ.q=[];VZ.i=0;VZ.p=false;if(VZ.ok)try{speechSynthesis.cancel()}catch(e){}if(habia)vozPinta()}
 function vozVel(){S.voz=S.voz||{on:1};S.voz.r=VELS[(vozVelI()+1)%VELS.length][0];save();if(VZ.k&&!VZ.p){VZ.gen++;try{speechSynthesis.cancel()}catch(e){}vozDi(true)}vozPinta()}
 const oirIn=k=>VZ.k!==k?`<button class="oirb" data-leer="${k}">${vic('play')}Escuchar</button>`
- :`<button class="oirb on" data-vz="p" aria-label="${VZ.p?'Seguir leyendo':'Pausar la lectura'}">${vic(VZ.p?'sigue':'pausa')}${VZ.p?'Seguir':'Pausar'}</button><button class="oirb" data-vz="x" aria-label="Detener la lectura">${vic('para')}Detener</button><button class="oirb vel" data-vz="v" aria-label="Cambiar la velocidad de lectura">Voz ${VELS[vozVelI()][1]}</button>`;
+ :`<button class="oirb on" data-vz="p" aria-label="${VZ.p?'Seguir leyendo':'Pausar la lectura'}">${vic(VZ.p?'sigue':'pausa')}${VZ.p?'Seguir':'Pausar'}</button><button class="oirb" data-vz="x" aria-label="Detener la lectura">${vic('para')}Detener</button><button class="oirb vel" data-vz="v" aria-label="Cambiar la velocidad de lectura">${VELS[vozVelI()][1][0].toUpperCase()+VELS[vozVelI()][1].slice(1)}</button>${(VZ.lista||[]).length>1?`<button class="oirb vel" data-vz="o" aria-label="Probar otra voz">Voz: ${esc(vozNom(VZ.voz))}</button>`:''}`;
 // oir(clave, función que devuelve los párrafos a leer): pinta el botón «Escuchar» de un bloque
 function oir(k,f){if(!VZ.ok)return '';LEE[k]=f;return `<div class="oir" data-oir="${k}">${oirIn(k)}</div>`}
 function vozPinta(){document.querySelectorAll('[data-oir]').forEach(d=>{d.innerHTML=oirIn(d.dataset.oir)})}
@@ -3815,7 +3832,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a,[data-g
  if(b.id==='msgcop'){const m=msgs().find(x=>x.id===b.dataset.id);if(m)compartir(m.titulo,m.titulo+((m.cuando||m.lugar)?'\n'+[m.cuando,m.lugar].filter(Boolean).join(' · '):'')+'\n\n'+(m.texto||'')+'\n\n'+FIRMA);return}
  if(b.id==='buzref'){b.textContent='Buscando…';traerMensajes(n=>{b.textContent=n?('Llegaron '+n):'No hay nada nuevo';setTimeout(()=>{if(view()==='buzon')render()},900)});return}
  if(b.dataset.leer!==undefined){vozLee(b.dataset.leer);return}
- if(b.dataset.vz){({p:vozPausa,x:vozPara,v:vozVel})[b.dataset.vz]();return}
+ if(b.dataset.vz){({p:vozPausa,x:vozPara,v:vozVel,o:vozOtra})[b.dataset.vz]();return}
  if(b.dataset.fin){const am=view().match(/^adv-(\d+)$/);if(am){S.adv=S.adv||{};S.adv[am[1]]=1;save()}marcarDia();render();return}
  if(b.dataset.sqx){S.sq=[];save();const r=$('#res');if(r)r.innerHTML=results();return}
  if(b.dataset.back){const d=b.dataset.dest;if(d)go(d);else irAtras();return}
