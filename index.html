@@ -154,12 +154,11 @@ mark{background:var(--goldbg);color:inherit}
  .scene .rayos{animation:rot 90s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
  .scene .solp{animation:solp 5s ease-in-out infinite alternate}@keyframes solp{from{opacity:.35;transform:scale(.9)}to{opacity:.75;transform:scale(1.15)}}
  .scene .flota{animation:flota 16s ease-in-out infinite}@keyframes flota{0%,100%{transform:translate(0,0)}50%{transform:translate(3px,-3px)}}
- .scene .vaiv{animation:vaiv 5.5s ease-in-out infinite}.scene .v2{animation-duration:4.2s;animation-delay:-1.3s}.scene .v3{animation-duration:6.5s;animation-delay:-2.1s}
- @keyframes vaiv{0%,100%{transform:rotate(0)}30%{transform:rotate(.9deg) skewX(.6deg)}65%{transform:rotate(-.5deg)}}
- .scene .nubf{animation:nubf 60s ease-in-out infinite alternate}@keyframes nubf{from{transform:translateX(-9px)}to{transform:translateX(9px)}}
+ .scene .somb{animation:somb 70s linear infinite}@keyframes somb{from{transform:translateX(-140px)}to{transform:translateX(900px)}}
+ .scene .velo{animation:velo 110s linear infinite}@keyframes velo{0%{transform:translateX(-200px);opacity:0}10%,85%{opacity:1}100%{transform:translateX(760px);opacity:0}}
+ .scene .humo{animation:humo 7.8s ease-out infinite}@keyframes humo{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:.6}100%{transform:translate(9px,-34px) scale(2.6);opacity:0}}
  .scene .mari{animation:mari 16s ease-in-out infinite}@keyframes mari{0%,100%{transform:translate(0,0)}25%{transform:translate(28px,-14px)}50%{transform:translate(52px,2px)}75%{transform:translate(20px,-8px)}}
  .scene .alm{transform-box:fill-box;transform-origin:50% 50%;animation:alm .22s ease-in-out infinite alternate}@keyframes alm{to{transform:scaleX(.25)}}
- .scene .kb{animation:kb 48s ease-in-out infinite alternate}@keyframes kb{from{transform:scale(1)}to{transform:scale(1.06)}}
  .scene .lc{animation:lc 6s ease-in-out infinite}@keyframes lc{0%,100%{opacity:0;transform:translate(0,0)}35%{opacity:var(--o)}55%{transform:translate(var(--dx),var(--dy));opacity:var(--o)}80%{opacity:0}}}
 #splash{position:fixed;inset:0;z-index:99;background:#0e2f26;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .4s;overflow:hidden}
 #splash.out{opacity:0;pointer-events:none}
@@ -550,6 +549,17 @@ button.card.pal{cursor:pointer}
 /* Compartir frases */
 figure.quote figcaption{position:relative}
 figure.quote .qsh{margin-left:auto;align-self:center;font:600 12.5px var(--ui);color:var(--pine);background:none;border:1px solid var(--line,#d9d3c3);border-radius:99px;padding:6px 11px;cursor:pointer}
+
+/* Oraciones mencionadas, desplegables en el sitio */
+details.orx{margin-top:9px;border-top:1px dashed var(--line,#ddd3bd);padding-top:8px}
+details.orx summary{cursor:pointer;font:600 calc(13.5px*var(--fs))/1.3 var(--ui);color:var(--pine);list-style:none}
+details.orx summary::-webkit-details-marker{display:none}
+details.orx summary::before{content:'+ '}details.orx[open] summary::before{content:'– '}
+.orxt{margin-top:10px;font:normal calc(15.5px*var(--fs))/1.55 var(--read);color:var(--ink)}
+.orxt b{display:block;font:600 13px var(--ui);color:var(--gold2,#9a6b18);letter-spacing:.04em;text-transform:uppercase;margin-bottom:3px}
+/* Atajos a los pasos del COPPAS */
+.pchips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.pchip{font:600 13px var(--ui);color:var(--pine);background:#fff;border:1px solid var(--pine);border-radius:99px;padding:6px 12px;cursor:pointer}
 </style></head><body><main id="app"></main><nav class="nav" id="nav" aria-label="Principal"></nav><script>const CAPS=[];
 function C(o){CAPS.push(o)}
 C({n:1,t:"El plan maestro de Dios: el amor",r:"1–21",s:"De dónde viene todo esto: un Dios que ama y un mundo que quiere ver transformado.",
@@ -2922,11 +2932,15 @@ function scene(seed,H=150,e=''){const W=640,id='g'+(++SID),n=new Date(),fr=scene
   a+=`<path class="ala" style="animation-delay:${(-r()*.8).toFixed(2)}s" d="M${_f(x-6*q)} ${_f(y)}Q${_f(x-2.8*q)} ${_f(y-3.6*q)} ${_f(x)} ${_f(y)}Q${_f(x+2.8*q)} ${_f(y-3.6*q)} ${_f(x+6*q)} ${_f(y)}" stroke-width="${_f(1.2*q)}"/>`}
   o+=`<g class="vuelo" style="animation-delay:${(-r()*30).toFixed(1)}s"><g fill="none" stroke="#24363a" stroke-linecap="round" opacity=".55">${a}</g></g>`}
  const im=(ex='')=>`<image href="img/pa-${fr}.webp" x="${_f(x0)}" y="${_f(y0)}" width="${Wi}" height="${Hi}" preserveAspectRatio="xMidYMid slice"${ex}/>`,R=(u1,v1,u2,v2)=>`<rect x="${X(u1)}" y="${Y(v1)}" width="${_f((u2-u1)*Wi)}" height="${_f((v2-v1)*Hi)}"/>`;
- let viento=`<clipPath id="${id}gu">${R(.84,.36,1,.8)}</clipPath><clipPath id="${id}pl">${R(0,.7,.23,1)}</clipPath><clipPath id="${id}cf">${R(.55,.74,1,1)}</clipPath>`+
-  `<g class="vaiv" style="transform-origin:${X(.92)}px ${Y(.8)}px">${im(` clip-path="url(#${id}gu)"`)}</g><g class="vaiv v2" style="transform-origin:${X(.1)}px ${Y(1)}px">${im(` clip-path="url(#${id}pl)"`)}</g><g class="vaiv v3" style="transform-origin:${X(.78)}px ${Y(1.02)}px">${im(` clip-path="url(#${id}cf)"`)}</g>`;
- if(fr!=='noche'&&fr!=='ocaso')viento+=`<linearGradient id="${id}mg" gradientUnits="userSpaceOnUse" x1="0" y1="${Y(0)}" x2="0" y2="${Y(.24)}"><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="${id}ms"><rect x="${_f(x0)}" y="${Y(0)}" width="${Wi}" height="${_f(Hi*.24)}" fill="url(#${id}mg)"/>${P.sol?`<circle cx="${X(P.sol[0])}" cy="${Y(P.sol[1])}" r="${_f(Wi*.09)}" fill="#000"/>`:''}</mask><g class="nubf">${im(` mask="url(#${id}ms)"`)}</g>`;
+ const dia=fr==='manana'||fr==='dia'||fr==='tarde';let viento='';
+ /* Sombras de nubes que pasan sobre las lomas: lo más natural de un día de montaña */
+ if(dia)viento+=`<g class="sombras" filter="url(#${id}b3)">${[[.0,.74,.3,.07,0],[.0,.9,.36,.08,-34],[.0,.62,.22,.05,-60]].map(([u,v,rw,rh,d])=>`<ellipse class="somb" style="animation-delay:${d}s" cx="${X(u)}" cy="${Y(v)}" rx="${_f(Wi*rw)}" ry="${_f(Hi*rh)}" fill="#0b2416" opacity=".24"/>`).join('')}</g>`;
+ /* Velos de nube alta que cruzan despacio */
+ if(fr!=='noche')viento+=`<g filter="url(#${id}b3)">${[[.1,.08,.2,.018,0],[.5,.15,.26,.02,-40],[.8,.05,.16,.014,-75]].map(([u,v,rw,rh,d])=>`<ellipse class="velo" style="animation-delay:${d}s" cx="${X(u)}" cy="${Y(v)}" rx="${_f(Wi*rw)}" ry="${_f(Hi*rh)}" fill="#ffffff" opacity="${fr==='ocaso'||fr==='alba'?.22:.3}"/>`).join('')}</g>`;
+ /* Humo del fogón de la casa */
+ if(fr!=='dia')viento+=`<g transform="translate(${X(.86)} ${Y(.585)})" filter="url(#${id}b)">${[0,1,2].map(k=>`<circle class="humo" style="animation-delay:${-k*2.6}s" cx="0" cy="0" r="3.2" fill="${fr==='noche'?'#9fb0c8':'#f2efe8'}" opacity=".55"/>`).join('')}</g>`;
  if(fr==='manana'||fr==='dia'||fr==='tarde')for(const[c,u,v,d] of [['#f4c542',.4,.8,0],['#f08a3c',.62,.86,-7]])viento+=`<g transform="translate(${X(u)} ${Y(v)})"><g class="mari" style="animation-delay:${d}s"><g class="alm" style="animation-delay:${d/9}s"><path transform="scale(1.9)" d="M0 0c-3-4-7-3-6 0s4 2 6 0zM0 0c3-4 7-3 6 0s-4 2-6 0z" fill="${c}" stroke="#4a2a10" stroke-width=".4"/></g></g></g>`;
- return `<svg class="scene" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${C.s.map((c,i)=>`<stop offset="${[0,.42,.78,1][i]}" stop-color="${c}"/>`).join('')}</linearGradient><radialGradient id="${id}h" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${C.hc}" stop-opacity=".55"/><stop offset=".4" stop-color="${C.hc}" stop-opacity=".18"/><stop offset="1" stop-color="${C.hc}" stop-opacity="0"/></radialGradient><linearGradient id="${id}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient><radialGradient id="${id}lu" cx=".4" cy=".36" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e8eefb"/><stop offset="1" stop-color="#b9c6e0"/></radialGradient><radialGradient id="${id}sr">${P.sol?`<stop offset="0" stop-color="#fff3c8" stop-opacity=".55"/><stop offset=".35" stop-color="#ffe3a0" stop-opacity=".18"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/>`:''}</radialGradient><filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter><filter id="${id}b2" x="-10%" y="-200%" width="120%" height="500%"><feGaussianBlur stdDeviation="6"/></filter></defs><rect width="${W}" height="${H}" fill="url(#${id})"/><g class="kb" style="transform-origin:${X(.6)}px ${Y(.5)}px"><image href="img/pa-${fr}.webp" x="${_f(x0)}" y="${_f(y0)}" width="${Wi}" height="${Hi}" preserveAspectRatio="xMidYMid slice"/>${viento}${o}</g>${e?`<g transform="translate(${W/2+150} ${_f(H*.07)}) scale(${H>=300?3.4:3.1})" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#0d2a22" stroke-width="2.4" opacity=".45">${EMB[e]}</g><g stroke="#f8eed6" stroke-width="1.15" opacity=".95">${EMB[e]}</g></g>`:''}</svg>`}
+ return `<svg class="scene" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${C.s.map((c,i)=>`<stop offset="${[0,.42,.78,1][i]}" stop-color="${c}"/>`).join('')}</linearGradient><radialGradient id="${id}h" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${C.hc}" stop-opacity=".55"/><stop offset=".4" stop-color="${C.hc}" stop-opacity=".18"/><stop offset="1" stop-color="${C.hc}" stop-opacity="0"/></radialGradient><linearGradient id="${id}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient><radialGradient id="${id}lu" cx=".4" cy=".36" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e8eefb"/><stop offset="1" stop-color="#b9c6e0"/></radialGradient><radialGradient id="${id}sr">${P.sol?`<stop offset="0" stop-color="#fff3c8" stop-opacity=".55"/><stop offset=".35" stop-color="#ffe3a0" stop-opacity=".18"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/>`:''}</radialGradient><filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter><filter id="${id}b3" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="14"/></filter><filter id="${id}b2" x="-10%" y="-200%" width="120%" height="500%"><feGaussianBlur stdDeviation="6"/></filter></defs><rect width="${W}" height="${H}" fill="url(#${id})"/><g><image href="img/pa-${fr}.webp" x="${_f(x0)}" y="${_f(y0)}" width="${Wi}" height="${Hi}" preserveAspectRatio="xMidYMid slice"/>${viento}${o}</g>${e?`<g transform="translate(${W/2+150} ${_f(H*.07)}) scale(${H>=300?3.4:3.1})" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#0d2a22" stroke-width="2.4" opacity=".45">${EMB[e]}</g><g stroke="#f8eed6" stroke-width="1.15" opacity=".95">${EMB[e]}</g></g>`:''}</svg>`}
 function sceneDibujo(seed,H=150,e=''){const r=rng(seed*7919+13),W=640,id='g'+(++SID),n=new Date(),
  C=CIELO[scene.franja||banda(n.getHours()+n.getMinutes()/60)],noc=C.astro==='luna',
  sx=Math.max(96,Math.min(W-96,120+r()*400)),sy=H*C.sy,R=H*.15,bl=Math.max(.8,H*.006),tow=sx<W/2?-1:1,hor=C.s[3],
@@ -3162,6 +3176,10 @@ function recordatorio(){if(!RECOR)return `<button class="lnk recor" data-recor="
 function bajarIcs(){const h=+(($('#rhora')||{}).value||6);S.rhora=h;save();const d=new Date();d.setDate(d.getDate()+1);const p=n=>String(n).padStart(2,'0'),f=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(h)}0000`,st=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Caritas Caldas//ES','BEGIN:VEVENT','UID:momento-'+Date.now()+'@caritascaldas','DTSTAMP:'+st,'DTSTART:'+f,'DURATION:PT10M','RRULE:FREQ=DAILY','SUMMARY:Mi momento de oración','DESCRIPTION:La Palabra\\, el gesto del día y la oración en Cáritas Caldas: '+'https://davidobandoh-sudo.github.io/Pastoral-Social-Caldas---Estudio-DSI/','URL:'+'https://davidobandoh-sudo.github.io/Pastoral-Social-Caldas---Estudio-DSI/','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Tu momento de oración de hoy','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='momento-de-oracion.ics';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500);RECOR=false;render()}
+/* Las oraciones que se mencionan, a un toque y sin salir de la página */
+function oraVer(nom,lbl){const L=nom.map(n=>ORAC.find(o=>o[0]===n)).filter(Boolean);if(!L.length)return '';
+ return `<details class="orx"><summary>${lbl||'Ver las oraciones: '+L.map(o=>o[0]==='Credo de los Apóstoles'?'Credo':o[0]).join(', ').replace(/, ([^,]*)$/,' y $1')}</summary>${L.map(o=>`<div class="orxt"><b>${esc(o[0])}</b><div>${esc(o[2]).replace(/\n/g,'<br>')}</div></div>`).join('')}</details>`}
+const pasoChips=t=>{const n=String(t).match(/\d+/g)||[];return `<span class="pchips">${n.map(k=>`<button class="pchip" data-go="copf-${k}">Paso ${k} →</button>`).join('')}</span>`};
 function semana(){const hoy=new Date(),d=[],lun=new Date(hoy);lun.setHours(12,0,0,0);lun.setDate(hoy.getDate()-((hoy.getDay()+6)%7));const th=ISO(hoy);
  for(let i=0;i<7;i++){const x=new Date(lun);x.setDate(lun.getDate()+i);d.push([ISO(x),'LMMJVSD'[i]])}
  const set=new Set(S.dias||[]),c=d.filter(x=>x[0]<=th&&set.has(x[0])).length;
@@ -3209,7 +3227,7 @@ R.inicio=()=>{const L=LIT.hoy(),pal=palabraHoy(),lec=lecturasCache()[L.fecha]||n
  </div></div>
  ${nueva?'':`<div class="sec"><div class="row"><h3>Pendiente</h3><button class="lnk" data-go="avance">Mi camino · ${T.gen} %</button></div>${P.length?`<div class="stack">${P.map(liCard).join('')}</div>`:'<div class="card sem ok"><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">No tienes nada a medias. Buen momento para leer algo nuevo o para orar con calma.</div></div>'}</div>`}
  ${sello()}</div>`};
-const VER='4.0';const VERV='1.0';
+const VER='4.1';const VERV='1.0';
 function fichaLlena(n){const f=COPFICHAS[+n-1];if(!f)return false;const v=(S.fich&&S.fich[f[0]])||{};return Object.keys(v).length>0}
 function stats(){
  const totF=FL.length, leidas=FL.filter(f=>S.read[`f-${f.c}-${f.i}`]).length;
@@ -3596,7 +3614,7 @@ function rosGrupo(i){const g=ROSARIO[+i];if(!g)return R.rosario();
  ${indice('ros-'+i,g[4].length,'misterio')}
  ${g[4].map((m,j)=>`<div class="sec blq${marcaDe('ros-'+i)===j?' aqui':''}" id="b-${j}"><div class="mhead"><span class="pn">${j+1}</span><div><h3 style="margin:0">${esc(m[0])}</h3><div class="meta">${esc(m[1])}</div></div></div>
   <div class="card"><div style="font:calc(16.5px*var(--fs))/1.55 var(--read)">${esc(m[2])}</div><div class="puente">${esc(m[3])}</div>
-  <div class="meta" style="margin-top:8px">Padrenuestro · diez Avemarías · Gloria</div><div class="bpie">${oir('b-'+j,()=>[ORD[j]+' misterio. '+m[0]+'.',m[2],m[3]])}${marcaBtn('ros-'+i,j)}</div></div></div>`).join('')}
+  <div class="meta" style="margin-top:8px">Padrenuestro · diez Avemarías · Gloria</div>${j===0?oraVer(['Padrenuestro','Avemaría','Gloria']):''}<div class="bpie">${oir('b-'+j,()=>[ORD[j]+' misterio. '+m[0]+'.',m[2],m[3]])}${marcaBtn('ros-'+i,j)}</div></div></div>`).join('')}
  <div class="card pal" style="margin-top:14px"><span class="tag">Para terminar</span><div style="font:italic calc(17px*var(--fs))/1.6 var(--read);margin-top:5px">Se reza la Salve y se pide por las intenciones del Papa.</div></div>${sello()}</div>`}
 
 R.viacrucis=()=>hdr('Vía Crucis')+`<div class="pad fade" style="padding-top:14px">
@@ -3606,13 +3624,13 @@ R.viacrucis=()=>hdr('Vía Crucis')+`<div class="pad fade" style="padding-top:14p
  ${VIACRUCIS.map((e,i)=>`<div class="sec blq${marcaDe('viacrucis')===i?' aqui':''}" id="b-${i}"><div class="mhead"><span class="pn">${i+1}</span><div><h3 style="margin:0;font-size:19px">${esc(e[0])}</h3></div></div>
   ${VCHAY.includes(i)?`<img class="vcimg" src="img/vc-${String(i+1).padStart(2,'0')}.webp" alt="Estación ${i+1}: ${esc(e[0])}" loading="lazy" decoding="async" width="600" height="600">`:''}
   <div class="card"><div style="font:calc(16.5px*var(--fs))/1.55 var(--read)">${esc(e[1])}</div><div class="puente">${esc(e[2])}</div><div class="bpie">${oir('b-'+i,()=>[ORD[i]+' estación. '+e[0]+'.','Te adoramos, Cristo, y te bendecimos. Porque por tu santa cruz redimiste al mundo.',e[1],e[2]])}${marcaBtn('viacrucis',i)}</div></div></div>`).join('')}
- <div class="card pal" style="margin-top:14px"><span class="tag">Al terminar</span><div style="font:italic calc(17px*var(--fs))/1.6 var(--read);margin-top:5px">Un Padrenuestro, un Avemaría y un Gloria por las intenciones del Papa.</div></div>${sello()}</div>`;
+ <div class="card pal" style="margin-top:14px"><span class="tag">Al terminar</span><div style="font:italic calc(17px*var(--fs))/1.6 var(--read);margin-top:5px">Un Padrenuestro, un Avemaría y un Gloria por las intenciones del Papa.</div>${oraVer(['Padrenuestro','Avemaría','Gloria'])}</div>${sello()}</div>`;
 
 R.oraciones=()=>hdr('Oraciones')+`<div class="pad fade" style="padding-top:14px"><p class="meta">Toca una para abrirla. Desde ahí se puede ${HAY_SHARE?'compartir':'copiar para compartirla'}.</p><div class="stack" style="margin-top:10px">${ORAC.map((o,i)=>`<details class="det orc" id="or-${i}"><summary>${esc(o[0])}<small>${esc(o[1])}</small></summary><div class="ptxt" style="white-space:pre-line">${esc(o[2])}</div>${oir('or-'+i,()=>[o[0],o[2]])}<button class="btn alt" data-orac="${i}" style="margin-top:8px">${compLbl()}</button></details>`).join('')}</div>${sello()}</div>`;
 
 R.coronilla=()=>hdr('Coronilla de la Misericordia')+`<div class="pad fade" style="padding-top:14px">
  <div class="key">${esc(CORONILLA.intro)}</div>
- <div class="sec"><h3>Cómo se reza</h3><div class="stack">${CORONILLA.pasos.map((x,i)=>`<div class="card moment"><div class="n">${i+1}</div><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">${esc(x)}</div></div>`).join('')}</div></div>${sello()}</div>`;
+ <div class="sec"><h3>Cómo se reza</h3><div class="stack">${CORONILLA.pasos.map((x,i)=>`<div class="card moment"><div class="n">${i+1}</div><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">${esc(x)}${i===0?oraVer(['Padrenuestro','Avemaría','Credo de los Apóstoles']):''}</div></div>`).join('')}</div></div>${sello()}</div>`;
 
 R.examen=()=>hdr('Examen de conciencia')+`<div class="pad fade" style="padding-top:14px">
  <div class="key">${esc(EXAMEN.intro)}</div>
@@ -3727,7 +3745,7 @@ function advDia(k){k=+k;const d=ADV.d[k-1];if(!d)return R.adviento();const i=k-1
  <div class="card moment" style="margin-top:10px"><div class="n">2</div><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">Quédate un minuto en silencio con lo que más te tocó.</div></div>
  <div class="card goal" style="margin-top:10px"><span class="tag">Para servir hoy</span><div style="font:calc(16.5px*var(--fs))/1.55 var(--read);margin-top:4px">${esc(d.sirve)}</div></div>
  <div class="card pal" style="margin-top:10px"><span class="tag">Oración</span><div style="font:italic calc(17px*var(--fs))/1.65 var(--read);margin-top:6px">${esc(d.ora)}</div></div>
- <div class="card" style="margin-top:10px"><span class="tag">Al terminar</span><div style="font:italic calc(16.5px*var(--fs))/1.6 var(--read);margin-top:5px">${esc(ADVIENTO.cierre)}</div><div class="meta" style="margin-top:6px">Se reza el Padrenuestro, el Avemaría y el Gloria.</div></div>
+ <div class="card" style="margin-top:10px"><span class="tag">Al terminar</span><div style="font:italic calc(16.5px*var(--fs))/1.6 var(--read);margin-top:5px">${esc(ADVIENTO.cierre)}</div><div class="meta" style="margin-top:6px">Se reza el Padrenuestro, el Avemaría y el Gloria.</div>${oraVer(['Padrenuestro','Avemaría','Gloria'])}</div>
  <div class="pager" style="margin-top:14px">${i>0?`<button class="card" data-go="adv-${k-1}"><small>Día anterior</small>${esc(ADV.d[i-1].t)}</button>`:'<span></span>'}${i<ADV.N-1?`<button class="card" data-go="adv-${k+1}"><small>Día siguiente</small>${esc(ADV.d[i+1].t)}</button>`:'<button class="card" data-go="adviento"><small>Terminamos</small>Volver al Adviento</button>'}</div>
  ${sello()}</div>`}
 
@@ -3843,7 +3861,7 @@ R.copquees=()=>hdr('¿Qué es un COPPAS?')+`<div class="pad fade" style="padding
  <div class="sec"><h3>Lo que sí es</h3><div class="card"><div class="qs" style="border:0;padding:0;margin:0">${COPID.es.map(x=>`<div>${esc(x)}</div>`).join('')}</div></div></div>
  <div class="sec"><h3>Lo que no es</h3><div class="card sem bad"><div class="qs" style="border:0;padding:0;margin:0">${COPID.noes.map(x=>`<div>${esc(x)}</div>`).join('')}</div></div></div>
  <div class="sec"><h3>Cómo se usa esta ruta</h3><p class="reader">${esc(COPID.como)}</p></div>
- <div class="sec"><h3>Los cuatro momentos</h3><div class="stack">${COPMOM.map((m,i)=>`<div class="card mom" style="--mc:${m[3]}"><span class="cemb">${emb(m[2])}</span><div><span class="tag">Momento ${i+1}</span><h4>${esc(m[0])}</h4><div class="meta">${esc(m[1])}</div><div class="meta" style="margin-top:3px">Pasos ${m[4].join(' y ')}</div></div></div>`).join('')}</div></div>
+ <div class="sec"><h3>Los cuatro momentos</h3><div class="stack">${COPMOM.map((m,i)=>`<div class="card mom" style="--mc:${m[3]}"><span class="cemb">${emb(m[2])}</span><div><span class="tag">Momento ${i+1}</span><h4>${esc(m[0])}</h4><div class="meta">${esc(m[1])}</div>${pasoChips(m[4].join(' '))}</div></div>`).join('')}</div></div>
  <button class="btn" style="width:100%;margin-top:16px" data-go="copruta">Ver la ruta paso a paso</button></div>`;
 
 R.copruta=()=>{return hdr('La ruta, paso a paso')+`<div class="pad fade" style="padding-top:14px">
@@ -3876,7 +3894,7 @@ function copFase(n){const p=COPPASOS.find(x=>x[0]===+n);if(!p)return R.copruta()
 R.copfichas=()=>hdr('Nuestras cinco fichas')+`<div class="pad fade" style="padding-top:14px"><p class="reader">Lo que antes se escribía en la cartilla de papel queda registrado aquí. Cada ficha se puede ${HAY_SHARE?'compartir':'copiar y enviar por WhatsApp'} con el resto del comité.</p><div class="stack" style="margin-top:10px">${COPFICHAS.map((f,i)=>`<button class="card li ${fichaLlena(i+1)?'done':''}" data-go="copfi-${i+1}"><span class="pn">${i+1}</span><span><h4>${esc(f[1])}</h4><span class="meta">${esc(f[2])} · ${f[3].length} campos</span>${fichaLlena(i+1)?'<span class="meta pill">Empezada</span>':''}</span></button>`).join('')}</div></div>`;
 
 function copFicha(n){const f=COPFICHAS[+n-1];if(!f)return R.copfichas();const v=(S.fich&&S.fich[f[0]])||{};
- return hdr('Ficha '+n+' de 5')+`<div class="pad fade" style="padding-top:14px"><div class="eyebrow">${esc(f[2])}</div><h1 style="font-size:28px;margin:4px 0 10px">${esc(f[1])}</h1><p class="meta">Se guarda sola. Puedes volver cuando quieras.</p>
+ return hdr('Ficha '+n+' de 5')+`<div class="pad fade" style="padding-top:14px"><div class="eyebrow">Ficha del COPPAS</div><h1 style="font-size:28px;margin:4px 0 10px">${esc(f[1])}</h1><div class="meta">Se escribe en ${esc(f[2]).toLowerCase()}:</div>${pasoChips(f[2])}<p class="meta">Se guarda sola. Puedes volver cuando quieras.</p>
  <div class="stack" style="margin-top:12px">${f[3].map((c,j)=>`<div class="card"><label class="meta" for="fi-${j}">${esc(c)}</label><textarea id="fi-${j}" data-fich="${f[0]}-${j}" rows="3" placeholder="Escribe aquí…">${esc(v[j]||'')}</textarea></div>`).join('')}</div>
  <div class="btns" style="margin-top:14px"><button class="btn" id="copfi" data-n="${n}">${compLbl('Copiar para WhatsApp')}</button><button class="btn alt" data-go="copruta">Volver a la ruta</button></div></div>`}
 function fichaTxt(n){const f=COPFICHAS[+n-1],v=(S.fich&&S.fich[f[0]])||{};
