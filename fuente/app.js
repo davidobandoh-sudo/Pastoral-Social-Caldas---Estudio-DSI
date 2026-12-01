@@ -420,7 +420,8 @@ let GESTO_NUEVO=false,RECOR=false;
 function ritual(pal){const g=gestoHoy(),h=ISO(new Date()),ya=(S.gesto||{})[h],n=racha();
  return `<div class="card ritual"><div class="rt-h"><span class="tag">${saludo()} · tu momento de hoy</span>${n>1?`<span class="racha" title="Días seguidos orando o haciendo el gesto">${n} días seguidos</span>`:''}</div>
   <q>${esc(pal[0])}</q><div class="rt-ref"><span class="meta">${esc(pal[1])}${pal[3]?` · <a class="lnk" href="#lectio">Evangelio de hoy</a>`:''}</span><button class="lnk" data-img="pal" aria-label="Compartir como imagen">Compartir</button></div>
-  <div class="gesto${ya?' ya':''}${ya&&GESTO_NUEVO?' nuevo':''}"><span class="tag">Gesto de hoy · ${g[0]}</span><p>${esc(g[1])}</p>${ya?`<div class="hecho"><i aria-hidden="true">✓</i> Hecho. ${n>1?'Llevas '+n+' días seguidos.':'Mañana te espera otro.'}</div>`:`<button class="btn" data-gesto="1">Lo hice hoy</button>`}</div>${diarioCaja()}</div>`}
+  ${S.ritMin?(()=>{const dl=(S.diario||{})[h];return `<div class="rtmin"><button class="rmc${ya?' ok':''}" data-ritmin="0"><span class="rmi">${ya?'✓':'○'}</span><span><b>Gesto de hoy</b><i>${ya?'Hecho':'Por hacer'}</i></span></button><button class="rmc${dl?' ok':''}" data-ritmin="0"><span class="rmi">${dl?'✓':'○'}</span><span><b>Tu línea</b><i>${dl?'Escrita':'Por escribir'}</i></span></button><button class="rmx" data-ritmin="0" aria-label="Mostrar el gesto y la línea de hoy" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`})():`
+  <div class="gesto${ya?' ya':''}${ya&&GESTO_NUEVO?' nuevo':''}"><span class="tag">Gesto de hoy · ${g[0]}</span><p>${esc(g[1])}</p>${ya?`<div class="hecho"><i aria-hidden="true">✓</i> Hecho. ${n>1?'Llevas '+n+' días seguidos.':'Mañana te espera otro.'}</div>`:`<button class="btn" data-gesto="1">Lo hice hoy</button>`}</div>${diarioCaja()}<button class="rmtog" data-ritmin="1" aria-expanded="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Minimizar</button>`}</div>`}
 /* ——— Tarjeta en imagen para compartir (estados de WhatsApp, Instagram) ——— */
 async function tarjeta(texto,autor,etq){try{
  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
@@ -531,7 +532,7 @@ R.inicio=()=>{setTimeout(verHito,900);const L=LIT.hoy(),pal=palabraHoy(),lec=lec
  </div></div>
  ${nueva?'':`<div class="sec"><div class="row"><h3>Pendiente</h3><button class="lnk" data-go="avance">Mi camino · ${T.gen} %</button></div>${P.length?`<div class="stack">${P.map(liCard).join('')}</div>`:'<div class="card sem ok"><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">No tienes nada a medias. Buen momento para leer algo nuevo o para orar con calma.</div></div>'}</div>`}
  ${sello()}</div>`};
-const VER='4.11';const VERV='1.0';
+const VER='4.12';const VERV='1.0';
 function fichaLlena(n){const f=COPFICHAS[+n-1];if(!f)return false;const v=(S.fich&&S.fich[f[0]])||{};return Object.keys(v).length>0}
 function stats(){
  const totF=FL.length, leidas=FL.filter(f=>S.read[`f-${f.c}-${f.i}`]).length;
@@ -1374,6 +1375,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a,[data-g
  if(b.dataset.sharet){const p=b.dataset.sharet.split('\n');tarjeta(p[0].replace(/^«|»$/g,''),p[1]||'','Una frase para hoy');return}
  if(b.dataset.img==='pal'){const p=palabraHoy();tarjeta(p[0],p[1],p[3]?'Evangelio de hoy':'Palabra de hoy');return}
  if(b.dataset.dsave){diarioGuarda();return}
+ if(b.dataset.ritmin!=null){S.ritMin=b.dataset.ritmin==='1';save();render();return}
  if(b.dataset.dedit){DEDIT=true;render();setTimeout(()=>{const t=$('#dtx');t&&t.focus()},60);return}
  if(b.dataset.recor){RECOR=true;render();return}
  if(b.dataset.ics){bajarIcs();return}
