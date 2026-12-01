@@ -381,10 +381,11 @@ function aviso(t){const o=document.createElement('div');o.className='toast';o.te
 function copiar(txt){const done=()=>{const o=document.createElement('div');o.className='toast';o.textContent='Copiado: pégalo en WhatsApp';document.body.appendChild(o);setTimeout(()=>o.remove(),2600)};
  (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt).then(done):Promise.reject()).catch(()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}ta.remove()})}
 // Compartir de verdad: la hoja de compartir del teléfono si existe; si no, se copia como antes.
-const HAY_SHARE=typeof navigator!=='undefined'&&typeof navigator.share==='function';
+const NATIVO=()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.Share)}catch(e){return false}};
+const HAY_SHARE=NATIVO()||(typeof navigator!=='undefined'&&typeof navigator.share==='function');
 const FIRMA='Cáritas Caldas · Pastoral Social, Diócesis de Caldas';
 const compLbl=sin=>HAY_SHARE?'Compartir':(sin||'Copiar');
-function compartir(titulo,texto){if(!HAY_SHARE)return copiar(texto);
+function compartir(titulo,texto){if(NATIVO()){Capacitor.Plugins.Share.share({title:titulo,text:texto,dialogTitle:'Compartir'}).catch(()=>{});return}if(!HAY_SHARE)return copiar(texto);
  try{navigator.share({title:titulo,text:texto}).catch(e=>{if(!e||e.name!=='AbortError')copiar(texto)})}catch(e){copiar(texto)}}
 const fichaComp=f=>`*${f.t}*\n${f.q}\n\n${f.k}\n\n${f.b.join('\n\n')}\n\n${src(f.d)}\n\n${FIRMA}`;
 function santoComp(s){const V=SVIDA[s[2]]||{};return `*${s[2]}* · ${s[1]} de ${MES[s[0]-1]}\n${s[3]}\n\n${s[4]}`+(V.f&&V.f[0]?`\n\n«${V.f[0]}»${V.f[1]?' ('+V.f[1]+')':''}`:'')+(V.o?`\n\n${V.o}`:'')+`\n\n${FIRMA}`}
@@ -417,13 +418,13 @@ function cierre(){const h=ISO(new Date()),ya=(S.dias||[]).includes(h);
 function racha(){const set=new Set(S.dias||[]),d=new Date();d.setHours(12,0,0,0);if(!set.has(ISO(d)))d.setDate(d.getDate()-1);let n=0;while(set.has(ISO(d))){n++;d.setDate(d.getDate()-1)}return n}
 const saludo=()=>{const h=new Date().getHours();return h<5?'Buenas noches':h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'};
 let GESTO_NUEVO=false,RECOR=false;
-function ritual(pal){const g=gestoHoy(),h=ISO(new Date()),ya=(S.gesto||{})[h],n=racha();
+function ritual(pal){preTarjeta(pal[0],pal[1],pal[3]?'Evangelio de hoy':'Palabra de hoy');const g=gestoHoy(),h=ISO(new Date()),ya=(S.gesto||{})[h],n=racha();
  return `<div class="card ritual"><div class="rt-h"><span class="tag">${saludo()} · tu momento de hoy</span>${n>1?`<span class="racha" title="Días seguidos orando o haciendo el gesto">${n} días seguidos</span>`:''}</div>
-  <q>${esc(pal[0])}</q><div class="rt-ref"><span class="meta">${esc(pal[1])}${pal[3]?` · <a class="lnk" href="#lectio">Evangelio de hoy</a>`:''}</span><button class="lnk" data-img="pal" aria-label="Compartir como imagen">Compartir</button></div>
+  <q>${esc(pal[0])}</q><div class="rt-ref"><span class="meta">${esc(pal[1])}${pal[3]?` · <a class="lnk" href="#lectio">Evangelio de hoy</a>`:''}</span><button class="rshare" data-img="pal" aria-label="Compartir como imagen"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Compartir</button></div>
   ${S.ritMin?(()=>{const dl=(S.diario||{})[h];return `<div class="rtmin"><button class="rmc${ya?' ok':''}" data-ritmin="0"><span class="rmi">${ya?'✓':'○'}</span><span><b>Gesto de hoy</b><i>${ya?'Hecho':'Por hacer'}</i></span></button><button class="rmc${dl?' ok':''}" data-ritmin="0"><span class="rmi">${dl?'✓':'○'}</span><span><b>Tu línea</b><i>${dl?'Escrita':'Por escribir'}</i></span></button><button class="rmx" data-ritmin="0" aria-label="Mostrar el gesto y la línea de hoy" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`})():`
   <div class="gesto${ya?' ya':''}${ya&&GESTO_NUEVO?' nuevo':''}"><span class="tag">Gesto de hoy · ${g[0]}</span><p>${esc(g[1])}</p>${ya?`<div class="hecho"><i aria-hidden="true">✓</i> Hecho. ${n>1?'Llevas '+n+' días seguidos.':'Mañana te espera otro.'}</div>`:`<button class="btn" data-gesto="1">Lo hice hoy</button>`}</div>${diarioCaja()}<button class="rmtog" data-ritmin="1" aria-expanded="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Minimizar</button>`}</div>`}
 /* ——— Tarjeta en imagen para compartir (estados de WhatsApp, Instagram) ——— */
-async function tarjeta(texto,autor,etq){try{
+async function pintaTarjeta(texto,autor,etq){
  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
  try{await Promise.all(['400 60px "DM Serif Display"','italic 400 54px "Source Serif 4"','600 32px "Source Sans 3"','400 30px "Source Sans 3"'].map(f=>document.fonts.load(f)))}catch(e){}
  const n=new Date(),fr=banda(n.getHours()+n.getMinutes()/60),carga=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src;setTimeout(()=>r(null),4000)});
@@ -447,10 +448,21 @@ async function tarjeta(texto,autor,etq){try{
  x.fillStyle='#fffaf0';x.font='400 44px "DM Serif Display",Georgia,serif';x.fillText('Pastoral Social',LX+LS+24,LYY+44);
  x.fillStyle='#e9c77b';x.font='400 29px "Source Sans 3",sans-serif';x.fillText('Diócesis de Caldas · Antioquia',LX+LS+24,LYY+84);
  const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)throw 0;
- const f=new File([blob],'pastoral-social-caldas.png',{type:'image/png'});
- if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pastoral-social-caldas.png';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),800);aviso('Imagen guardada en tus descargas')
-}catch(e){compartir(etq||'Pastoral Social','«'+texto+'»'+(autor?'\n'+autor:'')+'\n\n'+FIRMA)}}
+ return new File([blob],'pastoral-social-caldas.png',{type:'image/png'})}
+/* Compartir la imagen al instante: se prepara antes y se comparte en el mismo toque */
+const TPROM={},TLISTA={},tKey=(t,a,e)=>e+'|'+t+'|'+a;
+function tarjetaFile(t,a,e){const k=tKey(t,a,e);if(!TPROM[k])TPROM[k]=pintaTarjeta(t,a,e).then(f=>(TLISTA[k]=f)).catch(x=>{delete TPROM[k];throw x});return TPROM[k]}
+function preTarjeta(t,a,e){const go=()=>tarjetaFile(t,a,e).catch(()=>{});window.requestIdleCallback?requestIdleCallback(go,{timeout:2500}):setTimeout(go,900)}
+const b64=f=>new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.onerror=j;fr.readAsDataURL(f)});
+async function compNativo(f,etq){const P=Capacitor.Plugins,w=await P.Filesystem.writeFile({path:'pastoral-social-caldas.png',data:await b64(f),directory:'CACHE'});await P.Share.share({title:etq||'Pastoral Social',files:[w.uri],dialogTitle:'Compartir'})}
+function webShare(f){return navigator.share({files:[f]}).catch(e=>{if(e&&e.name==='NotAllowedError')ofrecer(f);else if(!e||e.name!=='AbortError')bajar(f)})}
+function bajar(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),800);aviso('Imagen guardada en tus descargas')}
+function ofrecer(f){document.querySelectorAll('.toast.tsh').forEach(x=>x.remove());const o=document.createElement('div');o.className='toast tsh';o.innerHTML='La imagen está lista <button type="button">Compartir</button>';o.querySelector('button').onclick=()=>{o.remove();webShare(f)};document.body.appendChild(o);setTimeout(()=>o.remove(),9000)}
+function tarjeta(texto,autor,etq){const k=tKey(texto,autor,etq),ya=TLISTA[k],sinFile=f=>!(navigator.canShare&&navigator.canShare({files:[f]}));
+ const falla=()=>compartir(etq||'Pastoral Social','«'+texto+'»'+(autor?'\n'+autor:'')+'\n\n'+FIRMA);
+ if(ya&&!NATIVO()){if(sinFile(ya))bajar(ya);else webShare(ya);return}
+ if(!ya)aviso('Preparando la imagen…');
+ tarjetaFile(texto,autor,etq).then(f=>{if(NATIVO())return compNativo(f,etq).catch(falla);if(sinFile(f))return bajar(f);return webShare(f)}).catch(falla)}
 const APPURL='https://davidobandoh-sudo.github.io/Pastoral-Social-Caldas---Estudio-DSI/';
 /* ——— Diario de una línea ——— */
 const DPREG=['¿Por qué das gracias hoy?','¿Dónde viste hoy a Dios?','¿A quién serviste hoy, o quién te sirvió a ti?','¿Qué te dolió hoy de la realidad que te rodea?','¿Qué quieres poner hoy en manos de Dios?','¿Qué palabra o rostro te acompañó hoy?','¿A quién quieres encomendar hoy?'];
@@ -532,7 +544,7 @@ R.inicio=()=>{setTimeout(verHito,900);const L=LIT.hoy(),pal=palabraHoy(),lec=lec
  </div></div>
  ${nueva?'':`<div class="sec"><div class="row"><h3>Pendiente</h3><button class="lnk" data-go="avance">Mi camino · ${T.gen} %</button></div>${P.length?`<div class="stack">${P.map(liCard).join('')}</div>`:'<div class="card sem ok"><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">No tienes nada a medias. Buen momento para leer algo nuevo o para orar con calma.</div></div>'}</div>`}
  ${sello()}</div>`};
-const VER='4.12';const VERV='1.0';
+const VER='4.13';const VERV='1.0';
 function fichaLlena(n){const f=COPFICHAS[+n-1];if(!f)return false;const v=(S.fich&&S.fich[f[0]])||{};return Object.keys(v).length>0}
 function stats(){
  const totF=FL.length, leidas=FL.filter(f=>S.read[`f-${f.c}-${f.i}`]).length;

@@ -657,3 +657,7 @@ details.tdet summary{list-style:none;cursor:pointer}details.tdet summary::-webki
 .ritual .rmc.ok .rmi{background:var(--pine);border-color:var(--pine);color:#f3e6c9}.ritual .rmc.ok i{color:var(--pine)}
 .ritual .rmx{flex:none;width:44px;border-radius:14px;border:1px solid #e2cc98;background:#fffaf0;color:var(--pine);display:grid;place-items:center;cursor:pointer}
 .ritual .rmtog{display:flex;align-items:center;gap:5px;margin:12px auto 0;background:none;border:0;font:600 calc(13px*var(--fs))/1 var(--ui);color:#8a6a2c;cursor:pointer;padding:8px 12px;min-height:36px}
+.ritual .rt-ref{flex-wrap:wrap}
+.ritual .rshare{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:9px 16px;border-radius:99px;border:1.5px solid var(--pine);background:#fffaf0;color:var(--pine);font:600 calc(14.5px*var(--fs))/1 var(--ui);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ritual .rshare:active{transform:scale(.96);background:#f3e6c9}
+.toast.tsh{display:flex;align-items:center;gap:12px}.toast.tsh button{font:600 14px var(--ui);background:#f3e6c9;color:#143f33;border:0;border-radius:99px;padding:9px 14px;cursor:pointer}
