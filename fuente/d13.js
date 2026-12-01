@@ -17,7 +17,7 @@ const LIT=(function(){
  // Primer domingo de Adviento del año y (empieza el año litúrgico y+1)
  function adviento(y){
   const nav=u(y,12,25);
-  return nav-(dow(nav)+21)*DIA;            // cuarto domingo antes de Navidad
+  return nav-((dow(nav)||7)+21)*DIA;            // cuarto domingo antes de Navidad
  }
  // Bautismo del Señor: domingo después de Epifanía (en Colombia, Epifanía se traslada al domingo entre el 2 y el 8 de enero)
  function bautismo(y){
