@@ -348,7 +348,7 @@ const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
 const SANTOIMG={'San Antonio Abad':'01','San Francisco de Sales':'02','Santo Tomás de Aquino':'03','San Juan Bosco':'04','Santa Josefina Bakhita':'05','Nuestra Señora de Lourdes':'06','San Juan de Dios':'07','San José':'08','Santo Toribio de Mogrovejo':'09','San Óscar Romero':'10','Santa Catalina de Siena':'11','San José Obrero':'12','San Felipe Neri':'13','San Antonio de Padua':'14','San Luis Gonzaga':'15','San Pedro y San Pablo':'16','San Pier Giorgio Frassati':'17','San Benito':'18','Nuestra Señora del Carmen':'19','Santa María Magdalena':'20','Santiago Apóstol':'21','San Juan María Vianney':'22','Santa Clara de Asís':'23','San Maximiliano Kolbe':'24','Inmaculada Concepción':'25','San Juan Diego':'26','Nuestra Señora de Guadalupe':'27','Santa Lucía':'28','San Juan de la Cruz':'29','San Esteban':'30','San Juan':'31','Los Santos Inocentes':'32','San Martín de Porres':'33','San Carlos Borromeo':'34','San Francisco Javier':'35','San Ambrosio':'36','San Basilio y San Gregorio Nacianceno':'37','San Andrés':'38','San Blas':'39','San Cirilo y San Metodio':'40','Santas Perpetua y Felicidad':'41','San Marcos':'42','San Matías':'43','San Cristóbal Magallanes y compañeros':'44','Santa Rita de Casia':'45','Santa Mariana de Jesús':'46','Santa Juana de Arco':'47','San Carlos Lwanga y compañeros':'48','San Bernabé':'49','Santo Tomás':'50','Santa Teresa de los Andes':'51','San Joaquín y Santa Ana':'52'};
 const SORD=SANTOS.map((s,i)=>i).sort((a,b)=>SANTOS[a][0]-SANTOS[b][0]||SANTOS[a][1]-SANTOS[b][1]||SANTOS[a][2].localeCompare(SANTOS[b][2],'es'));
 const SPOS={};SORD.forEach((idx,p)=>{SPOS[idx]=p});
-const palabraHoy=()=>{const e=(typeof EVDIA!=='undefined')&&EVDIA[ISO(new Date())];return e?[e[0],e[1],'Evangelio de hoy',e[2]]:PALABRA[diaDelAno()%PALABRA.length]};
+const palabraHoy=()=>{const e=(typeof EVDIA!=='undefined')&&EVDIA.get(ISO(new Date()));return e?[e[0],e[1],'Evangelio de hoy',e[2]]:PALABRA[diaDelAno()%PALABRA.length]};
 const reflexHoy=()=>REFLEX[diaDelAno()%REFLEX.length];
 function santoCard(full){const[s,hoy]=santoHoy();
  return `<button class="card santo" data-go="santo-${SANTOS.indexOf(s)}"><div class="sa">${santoArt(s)}</div><div class="sb"><span class="tag">${hoy?'Santo de hoy':'Próxima fiesta · '+s[1]+' de '+MES[s[0]-1]}</span><h3>${esc(s[2])}</h3><div class="meta">${esc(s[3])}</div>${full?`<p>${esc(s[4])}</p>`:''}<span class="lnk">Leer su vida</span></div></button>`}
@@ -529,7 +529,7 @@ R.inicio=()=>{setTimeout(verHito,900);const L=LIT.hoy(),pal=palabraHoy(),lec=lec
  </div></div>
  ${nueva?'':`<div class="sec"><div class="row"><h3>Pendiente</h3><button class="lnk" data-go="avance">Mi camino · ${T.gen} %</button></div>${P.length?`<div class="stack">${P.map(liCard).join('')}</div>`:'<div class="card sem ok"><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">No tienes nada a medias. Buen momento para leer algo nuevo o para orar con calma.</div></div>'}</div>`}
  ${sello()}</div>`};
-const VER='4.6';const VERV='1.0';
+const VER='4.7';const VERV='1.0';
 function fichaLlena(n){const f=COPFICHAS[+n-1];if(!f)return false;const v=(S.fich&&S.fich[f[0]])||{};return Object.keys(v).length>0}
 function stats(){
  const totF=FL.length, leidas=FL.filter(f=>S.read[`f-${f.c}-${f.i}`]).length;
