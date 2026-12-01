@@ -567,14 +567,29 @@ details.orx summary::before{content:'+ '}details.orx[open] summary::before{conte
 .btn.sec{background:var(--pine);color:#f6ecd4;padding:9px 18px}
 .card.dent p{font:calc(16.5px*var(--fs))/1.5 var(--read);margin:6px 0 0;white-space:pre-wrap}
 /* Celebración de la constancia */
-.hito{position:fixed;inset:0;z-index:9999;background:rgba(10,26,22,.62);display:grid;place-items:center;padding:24px}
-.hito .hcard{background:linear-gradient(165deg,#fbf3df,#f1dfb6);border-radius:22px;padding:30px 26px 22px;max-width:340px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-.hito .hn{font:400 76px/1 var(--disp,"DM Serif Display"),serif;color:var(--pine)}
-.hito .hl{font:600 14px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:#9a6b18;margin-top:4px}
-.hito p{font:calc(17px*var(--fs))/1.5 var(--read);color:var(--ink);margin:16px 0 20px}
+.hito{position:fixed;inset:0;z-index:9999;background:radial-gradient(120% 90% at 50% 40%,rgba(20,63,51,.55),rgba(6,18,15,.82));display:grid;place-items:center;padding:22px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.hito.sale{opacity:0;transition:opacity .25s}
+.hito .hcard{width:100%;max-width:360px;border-radius:26px;overflow:hidden;background:#fbf4e3;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(233,199,123,.35)}
+.hito .hpai{position:relative;height:220px;background-size:cover;background-position:60% 45%}
+.hito .hpai::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,24,20,.15) 0%,rgba(8,24,20,.35) 45%,rgba(251,244,227,1) 100%)}
+.hito .hnum{position:absolute;left:0;right:0;bottom:6px;z-index:2;display:flex;flex-direction:column;align-items:center}
+.hito .hn{font:400 92px/0.95 "DM Serif Display",Georgia,serif;color:var(--pine);text-shadow:0 2px 0 #fbf4e3,0 0 24px rgba(251,244,227,.9)}
+.hito .hl{font:700 13px var(--ui);letter-spacing:.18em;text-transform:uppercase;color:#9a6b18;margin-top:4px}
+.hito .hluz{position:absolute;inset:0;z-index:1;overflow:hidden}
+.hito .hluz i{position:absolute;bottom:-8px;width:5px;height:5px;border-radius:50%;background:#ffe7a8;box-shadow:0 0 10px 3px rgba(255,214,120,.75);opacity:0}
+.hito .hcuerpo{padding:6px 26px 22px;text-align:center}
+.hito .hdots{display:flex;justify-content:center;gap:7px;margin:4px 0 2px}
+.hito .hdots span{width:10px;height:10px;border-radius:50%;background:var(--pine);box-shadow:0 0 0 3px rgba(31,90,70,.15)}
+.hito p{font:calc(17.5px*var(--fs))/1.5 var(--read);color:var(--ink);margin:14px 0 20px}
 .hito .btn{width:100%}.hito .lnk{margin-top:12px;display:inline-block}
-@media (prefers-reduced-motion:no-preference){.hito .hcard{animation:hpop .5s cubic-bezier(.2,1.4,.4,1)}.hito .hn{animation:hpop .7s .1s both cubic-bezier(.2,1.6,.4,1)}}
-@keyframes hpop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:no-preference){
+ .hito{animation:hfade .3s ease-out}.hito .hcard{animation:hpop .55s cubic-bezier(.2,1.3,.4,1)}
+ .hito .hn{animation:hpop .8s .15s both cubic-bezier(.2,1.6,.4,1)}
+ .hito .hdots span{animation:hpop .4s both cubic-bezier(.2,1.6,.4,1)}
+ .hito .hdots span:nth-child(2){animation-delay:.35s}.hito .hdots span:nth-child(3){animation-delay:.45s}.hito .hdots span:nth-child(4){animation-delay:.55s}.hito .hdots span:nth-child(5){animation-delay:.65s}.hito .hdots span:nth-child(6){animation-delay:.75s}.hito .hdots span:nth-child(7){animation-delay:.85s}
+ .hito .hluz i{animation:hsube 3.8s linear infinite}}
+@keyframes hfade{from{opacity:0}}@keyframes hpop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes hsube{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-210px) scale(1.1);opacity:0}}
 </style></head><body><main id="app"></main><nav class="nav" id="nav" aria-label="Principal"></nav><script>const CAPS=[];
 function C(o){CAPS.push(o)}
 C({n:1,t:"El plan maestro de Dios: el amor",r:"1–21",s:"De dónde viene todo esto: un Dios que ama y un mundo que quiere ver transformado.",
@@ -3189,28 +3204,33 @@ function ritual(pal){const g=gestoHoy(),h=ISO(new Date()),ya=(S.gesto||{})[h],n=
   <div class="gesto${ya?' ya':''}${ya&&GESTO_NUEVO?' nuevo':''}"><span class="tag">Gesto de hoy · ${g[0]}</span><p>${esc(g[1])}</p>${ya?`<div class="hecho"><i aria-hidden="true">✓</i> Hecho. ${n>1?'Llevas '+n+' días seguidos.':'Mañana te espera otro.'}</div>`:`<button class="btn" data-gesto="1">Lo hice hoy</button>`}</div>${diarioCaja()}</div>`}
 /* ——— Tarjeta en imagen para compartir (estados de WhatsApp, Instagram) ——— */
 async function tarjeta(texto,autor,etq){try{
- const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
  try{await Promise.all(['400 60px "DM Serif Display"','italic 400 54px "Source Serif 4"','600 32px "Source Sans 3"','400 30px "Source Sans 3"'].map(f=>document.fonts.load(f)))}catch(e){}
- const n=new Date(),fr=banda(n.getHours()+n.getMinutes()/60),img=new Image();img.src='img/pa-'+fr+'.webp';
- await new Promise(r=>{img.onload=r;img.onerror=r;setTimeout(r,3000)});
- x.fillStyle='#12382e';x.fillRect(0,0,W,H);
- if(img.naturalWidth){const s=H/img.naturalHeight,iw=img.naturalWidth*s;x.drawImage(img,W/2-iw*.6,0,iw,H)}
- let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(8,24,20,.86)');g.addColorStop(.55,'rgba(8,24,20,.62)');g.addColorStop(.8,'rgba(8,24,20,.15)');g.addColorStop(1,'rgba(8,24,20,.7)');x.fillStyle=g;x.fillRect(0,0,W,H);
- const M=96,TW=W-2*M;x.textBaseline='alphabetic';
- x.fillStyle='#e9c77b';x.font='600 30px "Source Sans 3",sans-serif';x.fillText(String(etq||'').toUpperCase().split('').join(String.fromCharCode(8202)),M,150);
- x.fillStyle='#e9c77b';x.fillRect(M,178,64,4);
+ const n=new Date(),fr=banda(n.getHours()+n.getMinutes()/60),carga=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src;setTimeout(()=>r(null),4000)});
+ const [img,logo]=await Promise.all([carga('img/pa-'+fr+'.webp'),carga('icon-512.png')]);
+ /* Fondo: verde profundo arriba, paisaje nítido abajo (a su tamaño natural, sin estirarlo) */
+ let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0c2a22');g.addColorStop(.6,'#143f33');g.addColorStop(1,'#0c2a22');x.fillStyle=g;x.fillRect(0,0,W,H);
+ const LH=Math.round(W*768/1366),LY=H-LH;
+ if(img){x.drawImage(img,0,LY,W,LH);g=x.createLinearGradient(0,LY-2,0,LY+LH*.42);g.addColorStop(0,'#143f33');g.addColorStop(1,'rgba(20,63,51,0)');x.fillStyle=g;x.fillRect(0,LY-2,W,LH*.42+2);
+  g=x.createLinearGradient(0,H-200,0,H);g.addColorStop(0,'rgba(8,22,18,0)');g.addColorStop(1,'rgba(8,22,18,.85)');x.fillStyle=g;x.fillRect(0,H-200,W,200)}
+ const rg=x.createRadialGradient(W*.25,120,10,W*.25,120,700);rg.addColorStop(0,'rgba(233,199,123,.16)');rg.addColorStop(1,'rgba(233,199,123,0)');x.fillStyle=rg;x.fillRect(0,0,W,LY);
+ const M=100,TW=W-2*M;x.textBaseline='alphabetic';
+ x.fillStyle='#e9c77b';x.font='600 30px "Source Sans 3",sans-serif';if('letterSpacing' in x)x.letterSpacing='5px';x.fillText(String(etq||'').toUpperCase(),M,156);if('letterSpacing' in x)x.letterSpacing='0px';
+ x.fillRect(M,184,70,4);
  const lineas=(t,f)=>{x.font=f;const L=[];let l='';for(const w of String(t).split(/\s+/)){const p=l?l+' '+w:w;if(x.measureText(p).width>TW&&l){L.push(l);l=w}else l=p}if(l)L.push(l);return L};
- let fs=66,L,lh;for(;fs>=34;fs-=2){L=lineas('«'+texto+'»',`italic 400 ${fs}px "Source Serif 4",Georgia,serif`);lh=fs*1.36;if(L.length*lh<=600)break}
- x.fillStyle='#fffaf0';let y=262;for(const l of L){x.fillText(l,M,y);y+=lh}
- if(autor){x.fillStyle='#f3e3bd';x.font='600 34px "Source Sans 3",sans-serif';const A=lineas('— '+autor,'600 34px "Source Sans 3",sans-serif');y+=18;for(const a of A.slice(0,2)){x.fillText(a,M,y);y+=46}}
- x.fillStyle='rgba(8,24,20,.78)';x.fillRect(0,H-150,W,150);
- x.fillStyle='#fffaf0';x.font='400 46px "DM Serif Display",Georgia,serif';x.fillText('Cáritas Caldas',M,H-82);
- x.fillStyle='#e9c77b';x.font='400 28px "Source Sans 3",sans-serif';x.fillText('Pastoral Social · Diócesis de Caldas · Descarga la app',M,H-40);
+ const disp=LY-250-(autor?90:20);let fs=70,L,lh;for(;fs>=34;fs-=2){L=lineas('«'+texto+'»',`italic 400 ${fs}px "Source Serif 4",Georgia,serif`);lh=Math.round(fs*1.34);if(L.length*lh<=disp)break}
+ x.fillStyle='#fffaf0';x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=12;let y=262+fs*.2;for(const l of L){x.fillText(l,M,y);y+=lh}x.shadowBlur=0;
+ if(autor){x.fillStyle='#f3e3bd';const A=lineas('— '+autor,'600 36px "Source Sans 3",sans-serif');y+=20;for(const a of A.slice(0,2)){x.fillText(a,M,y);y+=48}}
+ /* Firma: logo de la Pastoral Social */
+ const LS=92,LX=M,LYY=H-LS-46;
+ if(logo){x.save();x.beginPath();x.arc(LX+LS/2,LYY+LS/2,LS/2,0,Math.PI*2);x.closePath();x.clip();x.drawImage(logo,LX-LS*.08,LYY-LS*.08,LS*1.16,LS*1.16);x.restore();x.strokeStyle='rgba(243,227,189,.7)';x.lineWidth=2;x.beginPath();x.arc(LX+LS/2,LYY+LS/2,LS/2,0,Math.PI*2);x.stroke()}
+ x.fillStyle='#fffaf0';x.font='400 44px "DM Serif Display",Georgia,serif';x.fillText('Pastoral Social',LX+LS+24,LYY+44);
+ x.fillStyle='#e9c77b';x.font='400 29px "Source Sans 3",sans-serif';x.fillText('Diócesis de Caldas · Antioquia',LX+LS+24,LYY+84);
  const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)throw 0;
- const f=new File([blob],'caritas-caldas.png',{type:'image/png'});
- if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:APPURL})}catch(e){}return}
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='caritas-caldas.png';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),800);aviso('Imagen guardada en tus descargas')
-}catch(e){compartir(etq||'Cáritas Caldas','«'+texto+'»'+(autor?'\n'+autor:'')+'\n\n'+FIRMA)}}
+ const f=new File([blob],'pastoral-social-caldas.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pastoral-social-caldas.png';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),800);aviso('Imagen guardada en tus descargas')
+}catch(e){compartir(etq||'Pastoral Social','«'+texto+'»'+(autor?'\n'+autor:'')+'\n\n'+FIRMA)}}
 const APPURL='https://davidobandoh-sudo.github.io/Pastoral-Social-Caldas---Estudio-DSI/';
 /* ——— Diario de una línea ——— */
 const DPREG=['¿Por qué das gracias hoy?','¿Dónde viste hoy a Dios?','¿A quién serviste hoy, o quién te sirvió a ti?','¿Qué te dolió hoy de la realidad que te rodea?','¿Qué quieres poner hoy en manos de Dios?','¿Qué palabra o rostro te acompañó hoy?','¿A quién quieres encomendar hoy?'];
@@ -3223,13 +3243,18 @@ function diarioGuarda(){const t=(($('#dtx')||{}).value||'').trim();if(!t){aviso(
 R.diario=()=>{const k=Object.keys(S.diario||{}).sort().reverse(),fd=i=>{const d=new Date(i+'T12:00:00');return d.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:d.getFullYear()!==new Date().getFullYear()?'numeric':undefined})};
  return hdr('Mi diario')+`<div class="pad fade" style="padding-top:12px"><p class="meta">Una línea al día, desde el inicio. Solo queda en tu teléfono: nadie más la ve.</p>${k.length?`<div class="stack">${k.map(i=>`<div class="card dent"><span class="tag">${esc(fd(i))}</span><div class="meta">${esc(S.diario[i][0])}</div><p>${esc(S.diario[i][1])}</p></div>`).join('')}</div>`:`<div class="card empty"><p>Todavía no has escrito. En el inicio, debajo del gesto de hoy, hay un espacio para una línea.</p><button class="btn" data-go="inicio">Ir al inicio</button></div>`}</div>`};
 /* ——— Celebrar la constancia ——— */
-const HITOS={3:'Tres días seguidos. Así empiezan los caminos largos.',7:'Una semana entera. Como el sembrador, has vuelto cada día al surco.',15:'Quince días. La constancia ya es oración.',30:'Un mes de camino. «El que persevere hasta el fin, ese se salvará» (Mt 24,13).',50:'Cincuenta días, como de Pascua a Pentecostés. Que el Espíritu te siga soplando.',100:'Cien días. Gracias por dejar que Dios camine contigo cada día.'};
-function verHito(){const n=racha(),k=ISO(new Date())+'#'+n;if(!HITOS[n]||S.hitoV===k)return;S.hitoV=k;save();
+const HITOS={3:'Tres días seguidos. Así empiezan los caminos largos.',7:'Una semana entera. Como el sembrador, has vuelto cada día al surco.',15:'Quince días. La constancia ya es oración.',30:'Un mes de camino. «El que persevere hasta el fin, ese se salvará» (Mt 24,13).',50:'Cincuenta días, como de Pascua a Pentecostés. Que el Espíritu te siga soplando.',100:'Cien días. Gracias por dejar que Dios camine contigo cada día.',200:'Doscientos días. Tu fidelidad pequeña ya es un testimonio grande.',365:'Un año entero. «Hasta aquí nos ha ayudado el Señor» (1 Sam 7,12).'};
+/* Celebra el mayor hito alcanzado en esta racha que aún no se haya celebrado, aunque haya empezado otra semana */
+function verHito(){const n=racha();if(n<3)return;const ini=new Date();ini.setHours(12,0,0,0);if(!new Set(S.dias||[]).has(ISO(ini)))ini.setDate(ini.getDate()-1);ini.setDate(ini.getDate()-(n-1));
+ const m=Object.keys(HITOS).map(Number).filter(k=>k<=n).pop(),key=ISO(ini)+'#'+m;S.hitosV=S.hitosV||[];if(!m||S.hitosV.includes(key)||document.querySelector('.hito'))return;
+ S.hitosV.push(key);if(S.hitosV.length>40)S.hitosV.shift();save();
+ const fr=banda(new Date().getHours()+new Date().getMinutes()/60),pts=Array.from({length:14},(_,i)=>`<i style="left:${(5+i*6.7).toFixed(1)}%;animation-delay:${(-(i*.53)%3.6).toFixed(2)}s;animation-duration:${(3.4+(i%4)*.5).toFixed(1)}s"></i>`).join('');
+ const dots=Array.from({length:Math.min(n,7)},()=>'<span></span>').join('');
  const d=document.createElement('div');d.className='hito';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label',n+' días seguidos');
- d.innerHTML=`<div class="hcard"><div class="hn">${n}</div><div class="hl">días seguidos</div><p>${esc(HITOS[n])}</p><button class="btn" data-himg="1">Compartir mi camino</button><button class="lnk" data-hok="1">Seguir</button></div>`;
- const cierra=()=>{d.remove();document.removeEventListener('keydown',esc_)},esc_=e=>{if(e.key==='Escape')cierra()};
- d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-hok]'))cierra();else if(e.target.closest('[data-himg]')){tarjeta(HITOS[n],n+' días seguidos en oración','Mi camino');cierra()}});
- document.addEventListener('keydown',esc_);document.body.appendChild(d);setTimeout(()=>{const b=d.querySelector('[data-himg]');b&&b.focus()},50)}
+ d.innerHTML=`<div class="hcard"><div class="hpai" style="background-image:url(img/pa-${fr}.webp)"><div class="hluz">${pts}</div><div class="hnum"><span class="hn">${n}</span><span class="hl">días seguidos</span></div></div><div class="hcuerpo"><div class="hdots" aria-hidden="true">${dots}</div><p>${esc(HITOS[m])}</p><button class="btn" data-himg="1">Compartir mi camino</button><button class="lnk" data-hok="1">Seguir caminando</button></div></div>`;
+ const cierra=()=>{d.classList.add('sale');setTimeout(()=>d.remove(),250);document.removeEventListener('keydown',esc_)},esc_=e=>{if(e.key==='Escape')cierra()};
+ d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-hok]'))cierra();else if(e.target.closest('[data-himg]')){tarjeta(HITOS[m],n+' días seguidos en oración','Mi camino');cierra()}});
+ document.addEventListener('keydown',esc_);document.body.appendChild(d);setTimeout(()=>{const b=d.querySelector('[data-himg]');b&&b.focus()},60)}
 function recordatorio(){if(!RECOR)return `<button class="lnk recor" data-recor="1">Recordármelo cada día</button>`;
  return `<div class="recp"><label for="rhora">Hora</label><select id="rhora">${[5,6,7,8,9,12,13,18,19,20,21].map(h=>`<option value="${h}"${h===(S.rhora||6)?' selected':''}>${h<12?h+':00 a. m.':h===12?'12:00 m.':(h-12)+':00 p. m.'}</option>`).join('')}</select><button class="btn" data-ics="1">Agregar a mi calendario</button></div><div class="meta">Se crea un aviso diario en el calendario de tu celular.</div>`}
 function bajarIcs(){const h=+(($('#rhora')||{}).value||6);S.rhora=h;save();const d=new Date();d.setDate(d.getDate()+1);const p=n=>String(n).padStart(2,'0'),f=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(h)}0000`,st=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
@@ -3242,8 +3267,8 @@ const pasoChips=t=>{const n=String(t).match(/\d+/g)||[];return `<span class="pch
 function semana(){const hoy=new Date(),d=[],lun=new Date(hoy);lun.setHours(12,0,0,0);lun.setDate(hoy.getDate()-((hoy.getDay()+6)%7));const th=ISO(hoy);
  for(let i=0;i<7;i++){const x=new Date(lun);x.setDate(lun.getDate()+i);d.push([ISO(x),'LMMJVSD'[i]])}
  const set=new Set(S.dias||[]),c=d.filter(x=>x[0]<=th&&set.has(x[0])).length;
- const txt=c===0?'Semana nueva: aquí se marcan los días en que oras o haces el gesto.'
-  :c===1?'Un día marcado esta semana.':c+' días marcados esta semana.'+(c===7?' ¡Semana completa!':'');
+ const rr=racha(),txt=(c===0?'Semana nueva: aquí se marcan los días en que oras o haces el gesto.'
+  :c===1?'Un día marcado esta semana.':c+' días marcados esta semana.'+(c===7?' ¡Semana completa!':''))+(rr>c&&rr>1?` Tu racha sigue de la semana pasada: <b>${rr} días seguidos</b>.`:'');
  return `<div class="card sem7"><span class="tag">Esta semana</span>
   <div class="s7" role="img" aria-label="${txt}">${d.map(([iso,l])=>`<i class="${set.has(iso)?'on':''}${iso===th?' hoy':''}${iso>th?' fut':''}"><b>${l}</b></i>`).join('')}</div>
   <div class="meta">${txt}</div>${recordatorio()}</div>`}
@@ -3265,7 +3290,7 @@ function pendientes(sig){const P=[],nl=msgNoLeidos();
  const rep=FL.filter(f=>S.box[f.id]&&S.box[f.id].d<=today()).length;
  if(rep)P.push(['tarjetas','cards',rep===1?'Una tarjeta para repasar hoy':rep+' tarjetas para repasar hoy','De las que ya has visto alguna vez.']);
  return P.slice(0,3)}
-R.inicio=()=>{const L=LIT.hoy(),pal=palabraHoy(),lec=lecturasCache()[L.fecha]||null,T=stats();
+R.inicio=()=>{setTimeout(verHito,900);const L=LIT.hoy(),pal=palabraHoy(),lec=lecturasCache()[L.fecha]||null,T=stats();
  const nueva=!S.last&&!Object.keys(S.read).length&&!COPPASOS.some(x=>fichaLlena(x[10]));
  const sig=sigueDonde(),P=nueva?[]:pendientes(sig);
  return `<div class="hero"><div class="herot"><div><div class="eyebrow brandline"><img src="${LOGO_C}" alt="">Pastoral Social · Cáritas Diocesana</div><h1>Cuidar, servir y transformar</h1>${nueva?'<p>Doctrina Social, formación de los COPPAS y oración, para toda la comunidad de la Diócesis de Caldas.</p>':''}</div><button class="ic" data-go="buscar" aria-label="Buscar">${ic('find')}</button></div>
@@ -3286,7 +3311,7 @@ R.inicio=()=>{const L=LIT.hoy(),pal=palabraHoy(),lec=lecturasCache()[L.fecha]||n
  </div></div>
  ${nueva?'':`<div class="sec"><div class="row"><h3>Pendiente</h3><button class="lnk" data-go="avance">Mi camino · ${T.gen} %</button></div>${P.length?`<div class="stack">${P.map(liCard).join('')}</div>`:'<div class="card sem ok"><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">No tienes nada a medias. Buen momento para leer algo nuevo o para orar con calma.</div></div>'}</div>`}
  ${sello()}</div>`};
-const VER='4.2';const VERV='1.0';
+const VER='4.3';const VERV='1.0';
 function fichaLlena(n){const f=COPFICHAS[+n-1];if(!f)return false;const v=(S.fich&&S.fich[f[0]])||{};return Object.keys(v).length>0}
 function stats(){
  const totF=FL.length, leidas=FL.filter(f=>S.read[`f-${f.c}-${f.i}`]).length;
