@@ -348,7 +348,7 @@ const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
 const SANTOIMG={'San Antonio Abad':'01','San Francisco de Sales':'02','Santo Tomás de Aquino':'03','San Juan Bosco':'04','Santa Josefina Bakhita':'05','Nuestra Señora de Lourdes':'06','San Juan de Dios':'07','San José':'08','Santo Toribio de Mogrovejo':'09','San Óscar Romero':'10','Santa Catalina de Siena':'11','San José Obrero':'12','San Felipe Neri':'13','San Antonio de Padua':'14','San Luis Gonzaga':'15','San Pedro y San Pablo':'16','San Pier Giorgio Frassati':'17','San Benito':'18','Nuestra Señora del Carmen':'19','Santa María Magdalena':'20','Santiago Apóstol':'21','San Juan María Vianney':'22','Santa Clara de Asís':'23','San Maximiliano Kolbe':'24','Inmaculada Concepción':'25','San Juan Diego':'26','Nuestra Señora de Guadalupe':'27','Santa Lucía':'28','San Juan de la Cruz':'29','San Esteban':'30','San Juan':'31','Los Santos Inocentes':'32','San Martín de Porres':'33','San Carlos Borromeo':'34','San Francisco Javier':'35','San Ambrosio':'36','San Basilio y San Gregorio Nacianceno':'37','San Andrés':'38','San Blas':'39','San Cirilo y San Metodio':'40','Santas Perpetua y Felicidad':'41','San Marcos':'42','San Matías':'43','San Cristóbal Magallanes y compañeros':'44','Santa Rita de Casia':'45','Santa Mariana de Jesús':'46','Santa Juana de Arco':'47','San Carlos Lwanga y compañeros':'48','San Bernabé':'49','Santo Tomás':'50','Santa Teresa de los Andes':'51','San Joaquín y Santa Ana':'52'};
 const SORD=SANTOS.map((s,i)=>i).sort((a,b)=>SANTOS[a][0]-SANTOS[b][0]||SANTOS[a][1]-SANTOS[b][1]||SANTOS[a][2].localeCompare(SANTOS[b][2],'es'));
 const SPOS={};SORD.forEach((idx,p)=>{SPOS[idx]=p});
-const palabraHoy=()=>PALABRA[diaDelAno()%PALABRA.length];
+const palabraHoy=()=>{const e=(typeof EVDIA!=='undefined')&&EVDIA[ISO(new Date())];return e?[e[0],e[1],'Evangelio de hoy',e[2]]:PALABRA[diaDelAno()%PALABRA.length]};
 const reflexHoy=()=>REFLEX[diaDelAno()%REFLEX.length];
 function santoCard(full){const[s,hoy]=santoHoy();
  return `<button class="card santo" data-go="santo-${SANTOS.indexOf(s)}"><div class="sa">${santoArt(s)}</div><div class="sb"><span class="tag">${hoy?'Santo de hoy':'Próxima fiesta · '+s[1]+' de '+MES[s[0]-1]}</span><h3>${esc(s[2])}</h3><div class="meta">${esc(s[3])}</div>${full?`<p>${esc(s[4])}</p>`:''}<span class="lnk">Leer su vida</span></div></button>`}
@@ -418,7 +418,7 @@ const saludo=()=>{const h=new Date().getHours();return h<5?'Buenas noches':h<12?
 let GESTO_NUEVO=false,RECOR=false;
 function ritual(pal){const g=gestoHoy(),h=ISO(new Date()),ya=(S.gesto||{})[h],n=racha();
  return `<div class="card ritual"><div class="rt-h"><span class="tag">${saludo()} · tu momento de hoy</span>${n>1?`<span class="racha" title="Días seguidos orando o haciendo el gesto">${n} días seguidos</span>`:''}</div>
-  <q>${esc(pal[0])}</q><div class="rt-ref"><span class="meta">${esc(pal[1])}</span><span class="rbtn"><button class="lnk" data-share="pal">${compLbl()}</button><button class="lnk" data-img="pal">Imagen</button></span></div>
+  <q>${esc(pal[0])}</q><div class="rt-ref"><span class="meta">${esc(pal[1])}${pal[3]?` · <a class="lnk" href="#lectio">Evangelio de hoy</a>`:''}</span><span class="rbtn"><button class="lnk" data-share="pal">${compLbl()}</button><button class="lnk" data-img="pal">Imagen</button></span></div>
   <div class="gesto${ya?' ya':''}${ya&&GESTO_NUEVO?' nuevo':''}"><span class="tag">Gesto de hoy · ${g[0]}</span><p>${esc(g[1])}</p>${ya?`<div class="hecho"><i aria-hidden="true">✓</i> Hecho. ${n>1?'Llevas '+n+' días seguidos.':'Mañana te espera otro.'}</div>`:`<button class="btn" data-gesto="1">Lo hice hoy</button>`}</div>${diarioCaja()}</div>`}
 /* ——— Tarjeta en imagen para compartir (estados de WhatsApp, Instagram) ——— */
 async function tarjeta(texto,autor,etq){try{
@@ -529,7 +529,7 @@ R.inicio=()=>{setTimeout(verHito,900);const L=LIT.hoy(),pal=palabraHoy(),lec=lec
  </div></div>
  ${nueva?'':`<div class="sec"><div class="row"><h3>Pendiente</h3><button class="lnk" data-go="avance">Mi camino · ${T.gen} %</button></div>${P.length?`<div class="stack">${P.map(liCard).join('')}</div>`:'<div class="card sem ok"><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">No tienes nada a medias. Buen momento para leer algo nuevo o para orar con calma.</div></div>'}</div>`}
  ${sello()}</div>`};
-const VER='4.3';const VERV='1.0';
+const VER='4.5';const VERV='1.0';
 function fichaLlena(n){const f=COPFICHAS[+n-1];if(!f)return false;const v=(S.fich&&S.fich[f[0]])||{};return Object.keys(v).length>0}
 function stats(){
  const totF=FL.length, leidas=FL.filter(f=>S.read[`f-${f.c}-${f.i}`]).length;
@@ -634,7 +634,7 @@ R.glosario=()=>hdr('Glosario')+`<div class="pad fade" style="padding-top:12px"><
 R.testigos=()=>hdr('Testigos')+`<div class="pad fade" style="padding-top:12px"><div class="stack">${TESTIGOS.map((g,i)=>`<div class="card" id="tes-${i}"><h3 style="font-size:20px"><span class="med" style="vertical-align:3px;margin-right:8px">${esc(g[0].replace(/^(San|Santa|Beato|Fray)\s+/,'')[0])}</span>${esc(g[0])}</h3><div style="font:16px/1.45 var(--read);margin-top:3px">${esc(g[1])}</div></div>`).join('')}</div></div>`;
 R.guardados=()=>{const fs=Object.keys(S.fav).filter(k=>byId[k]),ns=Object.keys(S.notes).filter(k=>S.notes[k]&&byId[k]);return hdr('Mis guardados')+`<div class="pad fade" style="padding-top:12px">${!fs.length&&!ns.length?'<p class="empty">Toca la estrella en una ficha para guardarla, o escribe una nota al final de ella.</p>':''}<div class="stack">${fs.map(k=>`<button class="card" data-go="${k}"><h4 style="margin:0;font:600 17px var(--ui)">${esc(byId[k].t)}</h4><span class="meta">${esc(byId[k].k)}</span></button>`).join('')}</div>${ns.length?`<div class="sec"><h3>Notas</h3><div class="stack">${ns.map(k=>`<button class="card" data-go="${k}"><span class="tag">${esc(byId[k].t)}</span><div style="font:16px/1.4 var(--read);white-space:pre-wrap">${esc(S.notes[k])}</div></button>`).join('')}</div></div>`:''}</div>`};
 R.privacidad=()=>hdr('Privacidad')+`<div class="pad fade" style="padding-top:12px"><p class="reader">Esta aplicación no recoge información de nadie. Aquí está el detalle, según la Ley 1581 de 2012.</p><div class="stack">${PRIV.map(p=>`<div class="card"><h4 style="margin:0 0 4px;font:600 17px var(--ui)">${esc(p[0])}</h4><div style="font:calc(16.5px*var(--fs))/1.45 var(--read)">${esc(p[1])}</div></div>`).join('')}</div>${sello()}</div>`;
-R.siglas=()=>hdr('Siglas y fuentes')+`<div class="pad fade reader" style="padding-top:12px;font-size:16px"><p>La numeración del DOCAT sigue la edición de Paulus (2016), de 328 preguntas. Algunas ediciones en español numeran de otra manera, sobre todo en los temas de bioética.</p><p>Los textos son una explicación propia, no una traducción literal del libro. Para el texto exacto, acude al DOCAT o a los documentos enlazados.</p><p><b>Se apoya en:</b> DOCAT; Guía de estudio DOCAT (SEPI/CRS); Compilado DOCAT y Resumen DSI (Universidad Católica de Salta); Formación continua para equipos de Cáritas (Cáritas Asturias); y los documentos del Magisterio citados.</p><p>${esc(SIGLAS)}</p>${sello()}</div>`;
+R.siglas=()=>hdr('Siglas y fuentes')+`<div class="pad fade reader" style="padding-top:12px;font-size:16px"><p>La numeración del DOCAT sigue la edición de Paulus (2016), de 328 preguntas. Algunas ediciones en español numeran de otra manera, sobre todo en los temas de bioética.</p><p>Los textos son una explicación propia, no una traducción literal del libro. Para el texto exacto, acude al DOCAT o a los documentos enlazados.</p><p>Las frases del Evangelio del día se basan en la versión de Félix Torres Amat (dominio público), con ortografía y algunas palabras actualizadas; las referencias siguen el leccionario romano.</p><p><b>Se apoya en:</b> DOCAT; Guía de estudio DOCAT (SEPI/CRS); Compilado DOCAT y Resumen DSI (Universidad Católica de Salta); Formación continua para equipos de Cáritas (Cáritas Asturias); y los documentos del Magisterio citados.</p><p>${esc(SIGLAS)}</p>${sello()}</div>`;
 let term='',sver='',sT=null;
 /* ================= BUSCADOR GLOBAL =================
    Un solo índice sobre todo el contenido. Se arma la primera vez que alguien busca (no en el arranque)
@@ -858,7 +858,7 @@ R.orar=()=>{const L=LIT.hoy(),p=palabraHoy(),r=reflexHoy(),[st,hoy]=santoHoy();
    ['Para conocer',ti,[['santoral','Santoral · '+SANTOS.length+' santos','','people'],['anolit','El año litúrgico','','time']]]];
   return G.map(([t,f,L])=>`<div class="sec"><h3>${t}</h3><div class="${f===ti?'tiles':'stack'}">${L.map(f).join('')}</div></div>`).join('')})()}
  <div class="sec"><h3>${hoy?'Santo de hoy':'Próxima fiesta'}</h3>${santoCard(true)}</div>
- <div class="sec"><h3>Palabra para hoy</h3><div class="card pal"><q>${esc(p[0])}</q><span class="meta">${esc(p[1])} · ${esc(p[2])}</span></div></div>
+ <div class="sec"><h3>${p[3]?'Del Evangelio de hoy':'Palabra para hoy'}</h3><div class="card pal"><q>${esc(p[0])}</q><span class="meta">${p[3]?esc(p[1])+' · Evangelio: '+esc(p[3])+` · <a class="lnk" href="#lectio">Lectio divina</a>`:esc(p[1])+' · '+esc(p[2])}</span></div></div>
  <div class="sec"><h3>Para pensar hoy</h3><div class="card"><h4 style="margin:0 0 5px;font:600 17px var(--ui)">${esc(r[0])}</h4><div style="font:calc(17px*var(--fs))/1.5 var(--read)">${esc(r[1])}</div></div></div>${sello()}</div>`};
 
 function refEs(t){if(!t)return '';let x=String(t).replace(/ /g,' ').replace(/\s+/g,' ').trim();
@@ -1260,9 +1260,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a,[data-g
  if(b.dataset.leer!==undefined){vozLee(b.dataset.leer);return}
  if(b.dataset.vz){({p:vozPausa,x:vozPara,v:vozVel,o:vozOtra})[b.dataset.vz]();return}
  if(b.dataset.gesto){const h=ISO(new Date());S.gesto=S.gesto||{};S.gesto[h]=1;const k=Object.keys(S.gesto).sort();if(k.length>60)delete S.gesto[k[0]];marcarDia();GESTO_NUEVO=true;render();setTimeout(()=>{GESTO_NUEVO=false},1500);return}
- if(b.dataset.share==='pal'){const p=palabraHoy(),g=gestoHoy();compartir('Palabra de hoy',`«${p[0]}»\n${p[1]}\n\nGesto de hoy: ${g[1]}\n\n${FIRMA}\nhttps://davidobandoh-sudo.github.io/Pastoral-Social-Caldas---Estudio-DSI/`);return}
+ if(b.dataset.share==='pal'){const p=palabraHoy(),g=gestoHoy();compartir(p[3]?'Evangelio de hoy':'Palabra de hoy',`«${p[0]}»\n${p[1]}\n\nGesto de hoy: ${g[1]}\n\n${FIRMA}\nhttps://davidobandoh-sudo.github.io/Pastoral-Social-Caldas---Estudio-DSI/`);return}
  if(b.dataset.sharet){const p=b.dataset.sharet.split('\n');tarjeta(p[0].replace(/^«|»$/g,''),p[1]||'','Una frase para hoy');return}
- if(b.dataset.img==='pal'){const p=palabraHoy();tarjeta(p[0],p[1],'Palabra de hoy');return}
+ if(b.dataset.img==='pal'){const p=palabraHoy();tarjeta(p[0],p[1],p[3]?'Evangelio de hoy':'Palabra de hoy');return}
  if(b.dataset.dsave){diarioGuarda();return}
  if(b.dataset.dedit){DEDIT=true;render();setTimeout(()=>{const t=$('#dtx');t&&t.focus()},60);return}
  if(b.dataset.recor){RECOR=true;render();return}
