@@ -557,3 +557,21 @@ details.orx summary::before{content:'+ '}details.orx[open] summary::before{conte
 /* Atajos a los pasos del COPPAS */
 .pchips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
 .pchip{font:600 13px var(--ui);color:var(--pine);background:#fff;border:1px solid var(--pine);border-radius:99px;padding:6px 12px;cursor:pointer}
+/* Diario de una línea */
+.ritual .rbtn{display:flex;gap:14px}
+.ritual .diario{margin-top:14px;padding-top:13px;border-top:1px solid #e2cc98}
+.ritual .diario textarea{width:100%;margin-top:7px;font:calc(16px*var(--fs))/1.45 var(--read);padding:10px 12px;border-radius:12px;border:1px solid #dcc58f;background:#fffdf7;color:var(--ink);resize:vertical;box-sizing:border-box}
+.ritual .diario textarea:focus{outline:2px solid var(--pine);outline-offset:1px}
+.ritual .diario .drow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.ritual .dtxt{font:italic calc(16.5px*var(--fs))/1.5 var(--read);margin:6px 0 4px;color:var(--ink)}
+.btn.sec{background:var(--pine);color:#f6ecd4;padding:9px 18px}
+.card.dent p{font:calc(16.5px*var(--fs))/1.5 var(--read);margin:6px 0 0;white-space:pre-wrap}
+/* Celebración de la constancia */
+.hito{position:fixed;inset:0;z-index:9999;background:rgba(10,26,22,.62);display:grid;place-items:center;padding:24px}
+.hito .hcard{background:linear-gradient(165deg,#fbf3df,#f1dfb6);border-radius:22px;padding:30px 26px 22px;max-width:340px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.hito .hn{font:400 76px/1 var(--disp,"DM Serif Display"),serif;color:var(--pine)}
+.hito .hl{font:600 14px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:#9a6b18;margin-top:4px}
+.hito p{font:calc(17px*var(--fs))/1.5 var(--read);color:var(--ink);margin:16px 0 20px}
+.hito .btn{width:100%}.hito .lnk{margin-top:12px;display:inline-block}
+@media (prefers-reduced-motion:no-preference){.hito .hcard{animation:hpop .5s cubic-bezier(.2,1.4,.4,1)}.hito .hn{animation:hpop .7s .1s both cubic-bezier(.2,1.6,.4,1)}}
+@keyframes hpop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
