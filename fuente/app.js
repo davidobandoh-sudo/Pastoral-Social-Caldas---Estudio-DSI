@@ -531,7 +531,7 @@ R.inicio=()=>{setTimeout(verHito,900);const L=LIT.hoy(),pal=palabraHoy(),lec=lec
  </div></div>
  ${nueva?'':`<div class="sec"><div class="row"><h3>Pendiente</h3><button class="lnk" data-go="avance">Mi camino · ${T.gen} %</button></div>${P.length?`<div class="stack">${P.map(liCard).join('')}</div>`:'<div class="card sem ok"><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">No tienes nada a medias. Buen momento para leer algo nuevo o para orar con calma.</div></div>'}</div>`}
  ${sello()}</div>`};
-const VER='4.10';const VERV='1.0';
+const VER='4.11';const VERV='1.0';
 function fichaLlena(n){const f=COPFICHAS[+n-1];if(!f)return false;const v=(S.fich&&S.fich[f[0]])||{};return Object.keys(v).length>0}
 function stats(){
  const totF=FL.length, leidas=FL.filter(f=>S.read[`f-${f.c}-${f.i}`]).length;
@@ -1037,11 +1037,16 @@ function tiempos(h=new Date()){const y=h.getFullYear(),hoy=d12(y,h.getMonth()+1,
  const ram=dmas(E,-7);add('cuaresma',dmas(E,-46),dmas(ram,-1),5);add('santa',ram,dmas(E,-1),6);
  add('pascua',E,dmas(E,49),0);add('espiritu',dmas(E,40),dmas(E,48),3);add('difuntos',d12(y,11,2),d12(y,11,10),3);
  return L.sort((a,b)=>TORD.indexOf(a.id)-TORD.indexOf(b.id))}
-const TINFO={aguinaldos:['Novena de Aguinaldos','Del 16 al 24 de diciembre','aguinaldos'],navidad:['Tiempo de Navidad','De Nochebuena al Bautismo del Señor','tiempo-navidad'],cuaresma:['Camino de Cuaresma','Del Miércoles de Ceniza a la Semana Santa','tiempo-cuaresma'],santa:['Semana Santa','Del Domingo de Ramos al Sábado Santo','tiempo-santa'],pascua:['Cincuenta días de Pascua','De la Pascua a Pentecostés','tiempo-pascua'],espiritu:['Novena al Espíritu Santo','Los nueve días antes de Pentecostés','tiempo-espiritu'],difuntos:['Novena por los fieles difuntos','Del 2 al 10 de noviembre','tiempo-difuntos']};
+const TINFO={aguinaldos:['Novena de Aguinaldos','Nueve noches en familia junto al pesebre','aguinaldos'],navidad:['Tiempo de Navidad','De Nochebuena al Bautismo del Señor','tiempo-navidad'],cuaresma:['Camino de Cuaresma','Del Miércoles de Ceniza a la Semana Santa','tiempo-cuaresma'],santa:['Semana Santa','Del Domingo de Ramos al Sábado Santo','tiempo-santa'],pascua:['Cincuenta días de Pascua','De la Pascua a Pentecostés','tiempo-pascua'],espiritu:['Novena al Espíritu Santo','Los nueve días antes de Pentecostés','tiempo-espiritu'],difuntos:['Novena por los fieles difuntos','Nueve días de oración por los que amamos','tiempo-difuntos']};
 const fechaC=d=>d.getDate()+' de '+MES[d.getMonth()];
 /* Ilustraciones animadas de cada tiempo */
 /* Ilustraciones pintadas de cada tiempo, con luz y movimiento suaves encima */
 const IMGT={aguinaldos:{a:'xMidYMid',g:[[975,75,46,'#fff3c4'],[237,140,40,'#ffd27a'],[386,175,36,'#ff9a52'],[496,205,32,'#ff8fb0'],[268,265,22,'#ffd27a'],[963,480,16,'#ffd27a'],[1043,598,14,'#ffd27a']],v:[[163,516],[241,516],[499,510],[552,490]],s:[640,1366,0,220,26]},
+ pascua:{a:'xMinYMid',g:[[845,190,60,'#fff4c8'],[245,500,40,'#fff0b8',.3]],v:[],s:[0,0,0,0,0]},
+ cuaresma:{a:'xMaxYMid',g:[[944,243,40,'#ffe2b0']],v:[],s:[0,0,0,0,0]},
+ santa:{a:'xMidYMid',g:[[482,428,26,'#ffcf7a'],[1272,548,18,'#ffcf7a'],[600,520,22,'#ffd27a'],[680,600,22,'#ffd27a'],[780,660,22,'#ffd27a'],[880,690,22,'#ffd27a']],v:[],s:[0,0,0,0,0]},
+ espiritu:{a:'xMidYMid',g:[[707,110,70,'#fffbe6']],v:[[535,355],[765,372],[845,357],[455,428],[935,418],[815,556],[490,520]],s:[0,0,0,0,0]},
+ difuntos:{a:'xMinYMid',g:[[290,368,18,'#ffcf7a'],[420,560,30,'#ffcf7a'],[700,560,30,'#ffcf7a'],[1000,600,30,'#ffcf7a'],[1240,640,30,'#ffcf7a']],v:[],s:[0,1366,0,110,30]},
  navidad:{a:'xMaxYMid',g:[[880,78,50,'#fff6d8'],[433,402,22,'#ffd27a']],v:[],s:[0,1366,0,150,34]}};
 function arteImg(id,I){const r=rng(id.length*7+3);let st='';for(let i=0;i<I.s[4];i++){const o=(.4+r()*.6).toFixed(2);st+=`<circle class="tw" style="--o:${o};animation-delay:${(r()*5).toFixed(1)}s" cx="${(I.s[0]+r()*(I.s[1]-I.s[0])).toFixed(0)}" cy="${(I.s[2]+r()*(I.s[3]-I.s[2])).toFixed(0)}" r="${(1.2+r()*1.8).toFixed(1)}" fill="#fff8e6"/>`}
  return `<svg class="tart" viewBox="0 0 1366 768" preserveAspectRatio="${I.a} slice" aria-hidden="true"><defs><radialGradient id="tgl"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><image href="img/t-${id}.webp" width="1366" height="768"/>${st}
@@ -1120,17 +1125,12 @@ function advF(y){const n=d12(y,12,25);return dmas(n,-((n.getDay()||7)+21))}
 function epifF(y){for(let d=2;d<=8;d++){const x=d12(y,1,d);if(x.getDay()===0)return x}}
 const rgF=(a,b)=>a.getMonth()===b.getMonth()?'del '+a.getDate()+' al '+fechaC(b):'del '+fechaC(a)+' al '+fechaC(b);
 const fL=d=>['dom','lun','mar','mié','jue','vie','sáb'][d.getDay()]+' '+d.getDate()+' '+MES[d.getMonth()].slice(0,3);
-function calAno(A){const E=pascuaF(A),a0=advF(A-1);
- return {A,ciclo:'CAB'[A%3],ferial:A%2?'I':'II',grupos:[
- ['Adviento y Navidad','#6a4a8a',[['Primer domingo de Adviento',fL(a0)],['Novena de Aguinaldos','16 al 24 dic'],['Navidad',fL(d12(A-1,12,25))],['Epifanía (en Colombia)',fL(epifF(A))],['Bautismo del Señor',fL(bautismoF(A))]]],
- ['Cuaresma y Pascua','#b0452e',[['Miércoles de Ceniza',fL(dmas(E,-46))],['Domingo de Ramos',fL(dmas(E,-7))],['Triduo Pascual',fL(dmas(E,-3))+' al '+fL(dmas(E,-1))],['Domingo de Pascua',fL(E)],['Ascensión (en Colombia)',fL(dmas(E,42))],['Novena al Espíritu Santo',fL(dmas(E,40))+' al '+fL(dmas(E,48))],['Pentecostés',fL(dmas(E,49))]]],
- ['Tiempo Ordinario','#4a7a4a',[['Santísima Trinidad',fL(dmas(E,56))],['Corpus Christi (en Colombia)',fL(dmas(E,63))],['Sagrado Corazón de Jesús',fL(dmas(E,68))],['Novena por los difuntos','2 al 10 nov'],['Jesucristo, Rey del Universo',fL(dmas(advF(A),-7))]]]]}}
-R.tiempos=()=>{const n0=new Date(),y=n0.getFullYear(),hoy=d12(y,n0.getMonth()+1,n0.getDate()),E0=pascuaF(y),E=dmas(E0,49)<hoy?pascuaF(y+1):E0,act=new Set(tiempos().filter(t=>!t.antes).map(t=>t.id));
- const F={aguinaldos:'16 al 24 de diciembre',navidad:'25 de diciembre al '+fechaC(bautismoF(n0.getMonth()===11||hoy>bautismoF(y)?y+1:y)),cuaresma:'desde el '+fechaC(dmas(E,-46)),santa:rgF(dmas(E,-7),dmas(E,-1)),pascua:rgF(E,dmas(E,49)),espiritu:rgF(dmas(E,40),dmas(E,48)),difuntos:'2 al 10 de noviembre'};
- const A0=hoy>=advF(y)?y+1:y,anos=Array.from({length:12},(_,k)=>calAno(A0+k));
- const anoH=c=>`<details class="card calano"${c.A===A0?' open':''}><summary><span class="cay">${c.A===A0?'Este año litúrgico':'Año litúrgico '+(c.A-1)+'–'+c.A}</span><span class="cas">Ciclo ${c.ciclo} · año ${c.ferial}${c.A===A0?' · '+(c.A-1)+'–'+c.A:''}</span><span class="cak">Ceniza ${c.grupos[1][2][0][1]} · Pascua ${c.grupos[1][2][3][1]}</span></summary>${c.grupos.map(g=>`<div class="cag"><div class="cagh" style="--c:${g[1]}">${esc(g[0])}</div>${g[2].map(r=>`<div class="car"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')}</div>`).join('')}</details>`;
- return hdr('Devociones del año')+`<div class="pad fade" style="padding-top:12px"><p class="meta">Cada una aparece sola en el inicio cuando llega su tiempo. Puedes abrirlas en cualquier momento.</p><div class="stack">${(()=>{const yy=(m,d)=>{const x=d12(y,m,d);return x<hoy?d12(y+1,m,d):x},N={cuaresma:dmas(E,-46),santa:dmas(E,-7),pascua:E,espiritu:dmas(E,40),difuntos:yy(11,2),aguinaldos:yy(12,16),navidad:yy(12,25)};return Object.keys(N).sort((a,b)=>(act.has(b)-act.has(a))||(N[a]-N[b]))})().map(id=>`<button class="card tlist t-${id}" data-go="${TINFO[id][2]}"><span class="tmini">${arteT(id,480)}</span><span class="tct"><span class="tag">${act.has(id)?'Ahora':esc(F[id])}</span><h4>${esc(TINFO[id][0])}</h4><span class="meta">${esc(TINFO[id][1])}</span></span></button>`).join('')}</div>
- <div class="sec"><h3>Las fechas, año por año</h3><p class="meta" style="margin:-4px 0 10px">El año litúrgico empieza con el Adviento. Las fechas se calculan solas, con el calendario de Colombia. Toca un año para verlo.</p><div class="stack">${anos.map(anoH).join('')}</div></div>${sello()}</div>`};
+R.tiempos=()=>{const n0=new Date(),y=n0.getFullYear(),hoy=d12(y,n0.getMonth()+1,n0.getDate()),act=new Set(tiempos().filter(t=>!t.antes).map(t=>t.id));
+ const prox=(f)=>{const a=f(y);return a[1]<hoy?f(y+1):a},Ep=yy=>pascuaF(yy),
+ R0={cuaresma:prox(yy=>[dmas(Ep(yy),-46),dmas(Ep(yy),-8)]),santa:prox(yy=>[dmas(Ep(yy),-7),dmas(Ep(yy),-1)]),pascua:prox(yy=>[Ep(yy),dmas(Ep(yy),49)]),espiritu:prox(yy=>[dmas(Ep(yy),40),dmas(Ep(yy),48)]),difuntos:prox(yy=>[d12(yy,11,2),d12(yy,11,10)]),aguinaldos:prox(yy=>[d12(yy,12,16),d12(yy,12,24)]),navidad:prox(yy=>[d12(yy-1,12,25),bautismoF(yy)])};
+ if(R0.navidad[1]<hoy||n0.getMonth()===11&&n0.getDate()<25)R0.navidad=[d12(y,12,25),bautismoF(y+1)];
+ const an=d=>d.getFullYear()!==y?' de '+d.getFullYear():'',F={};for(const k in R0){const[a,b]=R0[k];F[k]=(k==='cuaresma'?'desde el '+fechaC(a)+an(a):k==='navidad'?fechaC(a)+an(a)+' al '+fechaC(b)+an(b):rgF(a,b)+an(b))}
+ return hdr('Devociones del año')+`<div class="pad fade" style="padding-top:12px"><p class="meta">Cada una aparece sola en el inicio cuando llega su tiempo. Puedes abrirlas en cualquier momento.</p><div class="stack">${(()=>{return Object.keys(R0).sort((a,b)=>(act.has(b)-act.has(a))||(R0[a][0]-R0[b][0]))})().map(id=>`<button class="card tlist t-${id}" data-go="${TINFO[id][2]}"><span class="tmini">${arteT(id,480)}</span><span class="tct"><span class="tag">${act.has(id)?'Ahora':esc(F[id])}</span><h4>${esc(TINFO[id][0])}</h4><span class="meta">${esc(TINFO[id][1])}</span></span></button>`).join('')}</div>${sello()}</div>`};
 R.adviento=()=>{const E=advEstado(),n=E.i>=0?velasHasta(E.i):E.despues?4:0,ok=S.adv||{},hechos=Object.keys(ok).length;
  return hdr('Adviento')+`<div class="advb"><div class="advw">${corona(n)}</div><div class="advbt"><div class="eyebrow">Camino de oración · ciclo B</div><h1>Adviento 2026</h1><p>Del domingo 29 de noviembre a la mañana de Nochebuena</p></div></div>
  <div class="pad fade" style="padding-top:14px">
