@@ -25,3 +25,7 @@ Los textos son una explicación propia basada en el DOCAT, el Compendio de
 la Doctrina Social de la Iglesia y documentos del Magisterio, con las
 referencias indicadas en cada tema. No reemplazan la lectura de los
 documentos originales.
+
+## Para editar la app
+
+El código está en la carpeta `fuente`. La guía paso a paso está en **COMO-EDITAR.md**; `CONSTRUIR.bat` arma la app y `PUBLICAR.bat` la publica.

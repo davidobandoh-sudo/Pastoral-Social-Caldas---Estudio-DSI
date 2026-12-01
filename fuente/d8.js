@@ -1,0 +1,42 @@
+const DIO={
+res:"La Diócesis de Caldas fue erigida el 18 de junio de 1988 por san Juan Pablo II, mediante la bula Quo Aptius, con territorio desmembrado de la Arquidiócesis de Medellín. Su sede es el municipio de Caldas, donde están la Catedral de Nuestra Señora de las Mercedes y el Seminario Diocesano de la Santa Cruz. Su lema, tomado del Evangelio de Juan, resume su misión: «Para que tengan vida».",
+stats:[["1988","año de erección"],["27","parroquias"],["11","municipios"],["1.415","km² de territorio"]],
+mun:["Amagá","Angelópolis","Armenia","Caldas","Fredonia","Heliconia","La Pintada","Montebello","Santa Bárbara","Titiribí","Venecia"],
+munx:"Además, el corregimiento La Tablaza (La Estrella) y los centros de culto y evangelización de La Albania y La Quiebra. Limita con las arquidiócesis de Medellín y Santa Fe de Antioquia y con las diócesis de Sonsón–Rionegro y Jericó.",
+ob:[
+["1988–2002","Mons. Germán García Isaza, C.M.","Primer obispo. Venía de ser Prefecto Apostólico de Tierradentro (Cauca); tomó posesión el 14 de agosto de 1988 y pastoreó 14 años. Luego fue enviado a Apartadó, donde acompañó procesos de paz; falleció en 2006 y fue velado en la parroquia La Merced de esta Diócesis."],
+["2002–2003","Mons. Gonzalo Rivera","Administrador apostólico durante los ocho meses de transición."],
+["2003–2015","Mons. José Soleibe Arbeláez","Segundo obispo. Tomó posesión el 25 de enero de 2003 y sirvió 12 años, hasta que su renuncia fue aceptada en 2015."],
+["2015–2022","Mons. César Alcides Balbín Tamayo","Tercer obispo, nacido en Santa Rosa de Osos. Tomó posesión el 19 de marzo de 2015; inició las visitas pastorales a las parroquias y en 2021 fue nombrado obispo de Cartago."],
+["2022–hoy","Mons. Juan Fernando Franco Sánchez","Obispo actual, sacerdote incardinado en esta misma Diócesis. Tomó posesión el 8 de diciembre de 2022. En 2026 sirvió además como administrador apostólico de la diócesis hermana de Jericó."]
+],
+tl:[
+["18 jun 1988","San Juan Pablo II erige la Diócesis con la bula Quo Aptius.","i"],
+["14 ago 1988","Toma posesión el primer obispo, Mons. Germán García Isaza.","i"],
+["2 feb 1989","Nace el Seminario Diocesano con 11 teólogos; su edificio se estrena en 1992.","i"],
+["1997","El Ministerio de Comunicaciones aprueba 9 emisoras comunitarias.","m"],
+["1998–1999","Se fundan la Fundación Educativa Tercer Milenio y la Fundación Volver a Vivir; comienza el Plan diocesano de Pastoral.","i"],
+["2003","Plan de Nueva Evangelización (16 de agosto) y nacimiento del periódico Palabra y Vida.","i"],
+["2016","Se crea el Tribunal Eclesiástico y comienzan las visitas pastorales a las parroquias.","i"],
+["2017","Llega a Santa Bárbara la comunidad contemplativa de Santa Brígida.","i"],
+["2018","La Diócesis celebra sus 30 años de vida.","i"]
+],
+
+
+fu:[["Reseña histórica, sitio oficial de la Diócesis de Caldas","https://diocesisdecaldas.org/historia/"],["Diócesis de Caldas, Catholic-Hierarchy","https://catholic-hierarchy.org/diocese/dcald.html"],["Nombramientos episcopales, ACI Prensa","https://www.aciprensa.com/noticias/papa-francisco-nombra-un-nuevo-obispo-en-colombia-84158"]]
+};
+const SES={
+1:{b:"1 Jn 4,7-12",bl:"«Queridos hermanos, amémonos unos a otros, porque el amor procede de Dios».",obj:"Que cada participante descubra que es creado por amor y llamado a amar, punto de partida de toda la Doctrina Social.",mat:["Caja con un espejo dentro","Biblia","Vela y fósforos","Parlante con música instrumental","Fichas y lapiceros"],plen:["¿Qué entiendes por Doctrina Social de la Iglesia?","¿Qué cambia en mi trato con los demás si creo que cada persona es la creación más bella de Dios?"]},
+2:{b:"St 2,14-17",bl:"«Si la fe no produce obras, está muerta».",obj:"Comprender qué es la DSI, de dónde nace y por qué creer en Jesús compromete con la realidad social.",mat:["Biblia","Papel kraft y marcadores","Impresión de la línea de documentos (sección Historia)","Cinta"],plen:["¿Por qué difícilmente puede llamarse cristiano quien no se compromete socialmente?","¿De qué manera se puede «pasar de largo» en nuestro municipio?"]},
+3:{b:"Gn 1,26-31 y Lc 10,25-37",bl:"«Creó Dios al ser humano a su imagen».",obj:"Reconocer la dignidad inviolable de cada persona y las etiquetas con que la negamos.",mat:["Silueta humana en papel kraft","Etiquetas adhesivas con frases","Biblia","Marcadores"],plen:["¿Qué etiquetas usamos en nuestro barrio o vereda para restar valor a alguien?","¿Qué le debe nuestra comunidad a cada persona por el solo hecho de ser persona?"]},
+4:{b:"Hch 2,42-47",bl:"«Lo tenían todo en común, y nadie pasaba necesidad».",obj:"Aprender a usar los cuatro principios como brújula para analizar cualquier problema del territorio.",mat:["Caso impreso del acueducto veredal (u otro local)","4 carteles con los principios","Papel y lapiceros","Cinta"],plen:["¿Qué pasa cuando se usa un solo principio y se olvidan los otros?","¿Qué problema real de nuestro municipio analizaremos con esta brújula?"]},
+5:{b:"Lc 2,41-52",bl:"«Bajó con ellos a Nazaret y vivía sujeto a ellos».",obj:"Valorar la familia como primera escuela de humanidad y mirar con realismo y esperanza las propias familias.",mat:["Hojas con tabla de horario del día","Lapiceros","Biblia","Vela"],plen:["¿Qué condiciones sociales de aquí (jornadas, transporte, migración) hacen difícil la vida familiar?","¿Qué puede hacer nuestra comunidad por las familias heridas, sin juzgarlas?"]},
+6:{b:"Mc 6,1-3",bl:"«¿No es este el carpintero, el hijo de María?».",obj:"Descubrir la dignidad del trabajo y examinar la realidad laboral e informal de nuestros municipios.",mat:["Entrevistas previas a trabajadores informales","Papel kraft","Marcadores","Biblia"],plen:["¿Qué dice de la dignidad lo que escuchamos a los trabajadores del rebusque?","¿Quién podría cambiar algo y qué nos toca a nosotros?"]},
+7:{b:"Lc 16,19-31",bl:"«Había un hombre rico... y un pobre llamado Lázaro, echado en su portal».",obj:"Mirar la economía con los ojos del Evangelio: valorar el trabajo honesto y reconocer a Lázaro en nuestras cadenas de consumo.",mat:["Etiquetas de ropa o empaques de café","Mapa mundi o del país","Biblia","Papel y lapiceros"],plen:["¿Dónde están hoy Lázaro y el rico en lo que consumimos?","¿Qué compra o decisión económica podríamos cambiar como grupo?"]},
+8:{b:"Mc 10,42-45",bl:"«El que quiera ser grande entre ustedes, que sea su servidor».",obj:"Entender el poder como servicio y animar la participación de los jóvenes en lo público sin partidismos.",mat:["Mesas en forma de concejo","Carteles con roles","Un caso municipal real","Campana o timbre"],plen:["¿Quién habló por los que no tenían voz en nuestro simulacro?","¿En qué espacio real de participación podríamos estar y no estamos?"]},
+9:{b:"Mt 25,31-40",bl:"«Fui forastero y me recibieron».",obj:"Abrir la mirada a la familia humana: migrantes, desplazados y comercio justo.",mat:["Papeletas para la «mochila del migrante»","Testimonio invitado (si es posible)","Biblia","Mapa"],plen:["¿Quién le ha abierto o cerrado la puerta a los migrantes en nuestro municipio?","¿Qué significa aquí «acoger, proteger, promover e integrar»?"]},
+10:{b:"Gn 2,8-15",bl:"«Lo puso en el jardín para que lo cultivara y lo cuidara».",obj:"Asumir la vocación ecológica: una sola crisis socioambiental mirada desde nuestra quebrada.",mat:["Papel kraft para el mapa de la quebrada","Marcadores de colores","Biblia","Fotos o datos del acueducto local"],plen:["¿Qué crisis ambiental de aquí es también crisis social?","¿Quién ya trabaja por la casa común en el municipio y cómo sumarnos?"]},
+11:{b:"Mt 5,1-12",bl:"«Felices los que trabajan por la paz, porque serán llamados hijos de Dios».",obj:"Comprender la paz como obra de la justicia y del perdón, encarnada en nuestro territorio herido.",mat:["Papel kraft para los dos árboles","Marcadores","Biblia","Vela de la paz"],plen:["¿Qué raíz de la violencia podríamos tocar los jóvenes este año?","¿Qué historia de perdón conocemos en nuestra propia comunidad?"]},
+12:{b:"Lc 5,1-11",bl:"«Navega mar adentro y echen las redes».",obj:"Pasar del estudio al compromiso: cada participante nombra su orilla y da un paso concreto.",mat:["Vestuario sencillo para los sociodramas","Tarjetas de compromiso","Vela para cada uno","Biblia"],plen:["¿Cuál es la orilla que más nos retiene como grupo?","¿Qué compromiso concreto asumimos y cuándo lo revisaremos?"]}
+};
+const CARGA=["Preparando el camino…","«Lo que soy también puede servir»","Encendiendo la lámpara…","Para que tengan vida","Cuidar · Servir · Transformar","Subiendo la montaña…"];
