@@ -22,7 +22,7 @@ def escribir(p, t):
 
 # El orden importa: d5.js va al final porque usa datos de los anteriores.
 CONTENIDOS = ['d1.js','d2.js','d3.js','d4.js','d6.js','d7.js','d8.js','d9.js','d10.js','d11.js','d12.js',
-              'd13.js','d14.js','d15.js','d16.js','d17.js','d18.js','d19.js','d20.js','d5.js']
+              'd13.js','d14.js','d15.js','d16.js','d17.js','d18.js','d19.js','d20.js','d21.js','d5.js']
 
 def subir_version(app):
     m = re.search(r"const VER='(\d+)\.(\d+)'", app)
