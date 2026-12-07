@@ -39,6 +39,7 @@ def fuentes_css():
         ff += f'@font-face{{font-family:"Source Serif 4";src:url(fonts/serif{w}.woff2) format("woff2");font-weight:{w};font-style:normal;font-display:swap}}'
     for w in (400, 500):
         ff += f'@font-face{{font-family:"Source Serif 4";src:url(fonts/serif{w}-i.woff2) format("woff2");font-weight:{w};font-style:italic;font-display:swap}}'
+    ff += '@font-face{font-family:"Cormorant Garamond";src:url(fonts/corm600-i.woff2) format("woff2");font-weight:600;font-style:italic;font-display:swap}@font-face{font-family:"Cormorant Garamond";src:url(fonts/corm600.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}'
     return ff
 
 def main():

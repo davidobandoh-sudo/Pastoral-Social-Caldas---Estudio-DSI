@@ -472,7 +472,7 @@ const TMOT=(()=>{const R=s=>{let a=s;return()=>(a=(a*16807)%2147483647)/21474836
 async function pintaTarjeta(texto,autor,etq,tema,fd){
  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
  const largo=String(texto).length>150,SER='"DM Serif Display",Georgia,serif',RD='"Source Serif 4",Georgia,serif',UI='"Source Sans 3",sans-serif';
- try{await Promise.all(['400 80px "DM Serif Display"','italic 400 54px "Source Serif 4"','600 32px "Source Sans 3"','400 30px "Source Sans 3"'].map(f=>document.fonts.load(f)))}catch(e){}
+ try{await Promise.all(['italic 600 80px "Cormorant Garamond"','400 80px "DM Serif Display"','italic 400 54px "Source Serif 4"','600 32px "Source Sans 3"','400 30px "Source Sans 3"'].map(f=>document.fonts.load(f)))}catch(e){}
  const n=new Date(),fr=banda(n.getHours()+n.getMinutes()/60),carga=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src;setTimeout(()=>r(null),4000)});
  const MOT=TMOT[tema],fuente=MOT?null:(tema&&IMGT[tema]?'img/t-'+tema+'.webp':'img/pa-'+fr+'.webp');
  const [img,logo]=await Promise.all([fuente?carga(fuente):Promise.resolve(null),carga('icon-512.png')]);
@@ -493,11 +493,11 @@ async function pintaTarjeta(texto,autor,etq,tema,fd){
  x.strokeStyle='rgba(233,199,123,.6)';x.lineWidth=2;[[-1],[1]].forEach(([s])=>{x.beginPath();x.moveTo(cx+s*(ew/2+26),187);x.lineTo(cx+s*(ew/2+96),187);x.stroke()});
  /* 4. El texto: centrado, con líneas equilibradas */
  const TW=W-2*130,parte=(t,f,w)=>{x.font=f;const L=[];let l='';for(const p of String(t).split(/\s+/)){const q=l?l+' '+p:p;if(x.measureText(q).width>w&&l){L.push(l);l=p}else l=q}if(l)L.push(l);return L};
- const zonaT=330,zonaB=(MOT?815:LY+90)-(autor?120:40);let fs=largo?58:84,L,lh,f;
- for(;fs>=36;fs-=2){f=largo?`italic 400 ${fs}px ${RD}`:`400 ${fs}px ${SER}`;L=parte(texto,f,TW);lh=Math.round(fs*(largo?1.42:1.22));if(L.length*lh<=zonaB-zonaT)break}
+ const zonaT=330,zonaB=(MOT?815:LY+90)-(autor?120:40);const CG='"Cormorant Garamond",Georgia,serif';let fs=largo?72:100,L,lh,f;
+ for(;fs>=40;fs-=2){f=`italic 600 ${fs}px ${CG}`;L=parte(texto,f,TW);lh=Math.round(fs*(largo?1.3:1.2));if(L.length*lh<=zonaB-zonaT)break}
  let w=TW;for(let k=0;k<30;k++){const L2=parte(texto,f,w-12);if(L2.length>L.length||w<TW*.55)break;w-=12;L=L2}
  const alto=L.length*lh,y0=zonaT+Math.max(0,(zonaB-zonaT-alto)/2)*.8;
- x.font=`400 150px ${SER}`;x.fillStyle='rgba(233,199,123,.42)';x.fillText('“',cx,y0+fs*.2+22);
+ x.font=`italic 600 190px ${CG}`;x.fillStyle='rgba(233,199,123,.5)';x.fillText('“',cx,y0+fs*.2+48);
  x.font=f;x.fillStyle='#fffaf0';x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=18;let y=y0+fs*.95;for(const l of L){x.fillText(l,cx,y);y+=lh}x.shadowBlur=0;
  /* 5. La cita o el autor, en una cinta dorada */
  if(autor){const[a1,a2]=String(autor).split(/\s·\s/);x.font='600 30px '+UI;ls('2px');const t1=a1.toUpperCase(),w1=x.measureText(t1).width;ls('0px');
@@ -625,7 +625,7 @@ R.inicio=()=>{setTimeout(verHito,900);const L=LIT.hoy(),pal=palabraHoy(),lec=lec
   !sig&&!primeros?liCard(['copquees','people','Armar o animar un comité','Qué es un COPPAS y su ruta en ocho pasos']):''].filter(Boolean).map(h=>`<div class="hcell" role="listitem">${h}</div>`).join('')})()}</div></div>
  ${nueva?'':`<div class="sec"><div class="row"><h3>Pendiente</h3><button class="lnk" data-go="avance">Mi camino · ${T.gen} %</button></div>${P.length?`<div class="stack">${P.map(liCard).join('')}</div>`:'<div class="card sem ok"><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">No tienes nada a medias. Buen momento para leer algo nuevo o para orar con calma.</div></div>'}</div>`}
  ${sello()}</div>`};
-const VER='4.24';const VERV='1.0';
+const VER='4.25';const VERV='1.0';
 function fichaLlena(n){const f=COPFICHAS[+n-1];if(!f)return false;const v=(S.fich&&S.fich[f[0]])||{};return Object.keys(v).length>0}
 function stats(){
  const totF=FL.length, leidas=FL.filter(f=>S.read[`f-${f.c}-${f.i}`]).length;
