@@ -625,7 +625,7 @@ R.inicio=()=>{setTimeout(verHito,900);const L=LIT.hoy(),pal=palabraHoy(),lec=lec
   !sig&&!primeros?liCard(['copquees','people','Armar o animar un comité','Qué es un COPPAS y su ruta en ocho pasos']):''].filter(Boolean).map(h=>`<div class="hcell" role="listitem">${h}</div>`).join('')})()}</div></div>
  ${nueva?'':`<div class="sec"><div class="row"><h3>Pendiente</h3><button class="lnk" data-go="avance">Mi camino · ${T.gen} %</button></div>${P.length?`<div class="stack">${P.map(liCard).join('')}</div>`:'<div class="card sem ok"><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">No tienes nada a medias. Buen momento para leer algo nuevo o para orar con calma.</div></div>'}</div>`}
  ${sello()}</div>`};
-const VER='4.22';const VERV='1.0';
+const VER='4.23';const VERV='1.0';
 function fichaLlena(n){const f=COPFICHAS[+n-1];if(!f)return false;const v=(S.fich&&S.fich[f[0]])||{};return Object.keys(v).length>0}
 function stats(){
  const totF=FL.length, leidas=FL.filter(f=>S.read[`f-${f.c}-${f.i}`]).length;
