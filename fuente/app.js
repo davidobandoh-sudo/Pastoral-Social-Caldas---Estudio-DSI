@@ -624,7 +624,7 @@ R.inicio=()=>{setTimeout(verHito,900);const L=LIT.hoy(),pal=palabraHoy(),lec=lec
  </div></div>
  ${nueva?'':`<div class="sec"><div class="row"><h3>Pendiente</h3><button class="lnk" data-go="avance">Mi camino · ${T.gen} %</button></div>${P.length?`<div class="stack">${P.map(liCard).join('')}</div>`:'<div class="card sem ok"><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">No tienes nada a medias. Buen momento para leer algo nuevo o para orar con calma.</div></div>'}</div>`}
  ${sello()}</div>`};
-const VER='4.20';const VERV='1.0';
+const VER='4.21';const VERV='1.0';
 function fichaLlena(n){const f=COPFICHAS[+n-1];if(!f)return false;const v=(S.fich&&S.fich[f[0]])||{};return Object.keys(v).length>0}
 function stats(){
  const totF=FL.length, leidas=FL.filter(f=>S.read[`f-${f.c}-${f.i}`]).length;
@@ -1439,7 +1439,7 @@ function fespProx(e){const h=hoyD(),y=h.getFullYear();let d=fespFecha(e[2],y);if
 const fespHoy=()=>{const h=+hoyD();return FESP.filter(e=>+fespFecha(e[2],hoyD().getFullYear())===h)};
 const fespTexto=e=>(S.fespTxt&&S.fespTxt[e[0]])||e[4];
 function fespCard(){const L=fespHoy();if(!L.length)return '';const e=L[0];
- return `<button class="card fhoy fz-${e[3]}" style="margin:0 0 12px" data-go="fecha-${e[0]}"><span class="fhi">${emb(e[3]==='velas'?'vela':e[3]==='marian'?'star':e[3]==='fuegos'?'sun':'heart')}</span><span><span class="tag">Hoy es</span><h4>${esc(e[1])}</h4><span class="meta">Comparte un saludo con tu familia y tu comunidad</span></span></button>`}
+ return `<button class="card fhoy fz-${e[3]}" style="margin:0 0 12px" data-go="fecha-${e[0]}"><img class="fhart" src="${fArte(e[3])}" alt=""><span class="fhi">${emb(FEMB[e[3]]||'star')}</span><span><span class="tag">Hoy es</span><h4>${esc(e[1])}</h4><span class="meta">Comparte un saludo con tu familia y tu comunidad</span></span></button>`}
 function fespVista(id){const e=FESP.find(x=>x[0]===id);if(!e)return R.fechas();const d=fespProx(e),hoy=+d===+hoyD(),t=fespTexto(e),propio=!!(S.fespTxt&&S.fespTxt[id]);
  setTimeout(()=>fespPrev(e),30);
  return hdr(e[1])+`<div class="pad fade" style="padding-top:14px">
@@ -1451,9 +1451,21 @@ function fespVista(id){const e=FESP.find(x=>x[0]===id);if(!e)return R.fechas();c
  ${e[5]?`<p class="meta" style="margin-top:10px">Para leer y orar: ${esc(e[5])}.</p>`:''}
  <div class="btns" style="margin-top:14px"><button class="btn alt" data-go="fechas">Ver todas las fechas</button></div>${sello()}</div>`}
 async function fespPrev(e){const box=$('#fprev');if(!box)return;try{const f=await tarjetaFile(fespTexto(e),e[5],e[1],e[3],fespProx(e));if(!$('#fprev'))return;const u=URL.createObjectURL(f);box.innerHTML=`<img src="${u}" alt="Imagen para compartir: ${esc(e[1])}">`}catch(x){box.innerHTML='<div class="fcarg">No se pudo preparar la imagen.</div>'}}
-R.fechas=()=>{const h=+hoyD(),L=FESP.map(e=>[e,fespProx(e)]).sort((a,b)=>a[1]-b[1]);
- return hdr('Fechas especiales')+`<div class="pad fade" style="padding-top:14px"><p class="meta">Un saludo con sentido para compartir en cada fecha especial. Las fechas se calculan solas cada año.</p>
- <div class="stack" style="margin-top:12px">${L.map(([e,d],i)=>{const n=Math.round((d-h)/864e5);return `<button class="card fli${n===0?' hoy':''}" data-go="fecha-${e[0]}"><span class="fcal"><b>${d.getDate()}</b><i>${MES[d.getMonth()].slice(0,3)}</i></span><span><h4>${esc(e[1])}</h4><span class="meta">${n===0?'Hoy':n===1?'Mañana':'En '+n+' días'}</span></span></button>`}).join('')}</div>${sello()}</div>`};
+const FBG={velas:'linear-gradient(160deg,#0b1430,#3a2a3a)',marian:'linear-gradient(160deg,#0b1d3a,#4a79b0)',fuegos:'linear-gradient(160deg,#050a1a,#1e2a52)',estrella:'linear-gradient(160deg,#070d22,#2f2f6a)',flores:'linear-gradient(160deg,#3a1a32,#9a4f6e)',corazon:'linear-gradient(160deg,#3a0f18,#9a3a3e)',sagrado:'linear-gradient(160deg,#2a0c12,#8a2f2c)',paloma:'linear-gradient(160deg,#123a55,#78b6d6)'};
+const FEMB={velas:'vela',marian:'star',fuegos:'sun',estrella:'star',flores:'leaf',corazon:'heart',sagrado:'heart',paloma:'dove',paisaje:'church'};
+/* El arte de cada fecha, sin texto, para miniaturas y portadas */
+const FART={};function fArte(t){if(IMGT[t])return 'img/t-'+t+'.webp';if(!TMOT[t])return 'img/pa-dia.webp';if(FART[t])return FART[t];
+ const c=document.createElement('canvas');c.width=540;c.height=338;const x=c.getContext('2d'),M=TMOT[t];x.scale(.5,.5);x.translate(0,-640);
+ const g=x.createLinearGradient(0,640,0,1350);g.addColorStop(0,M.p[1]);g.addColorStop(1,M.p[2]);x.fillStyle=g;x.fillRect(0,640,1080,710);try{M.d(x,1080,1350)}catch(e){}
+ return FART[t]=c.toDataURL('image/jpeg',.86)}
+const fThumb=e=>`<span class="fth" style="background:${FBG[e[3]]||'#13203d'}"><img src="${fArte(e[3])}" alt="" loading="lazy"></span>`;
+R.fechas=()=>{const h=+hoyD(),L=FESP.map(e=>[e,fespProx(e)]).sort((a,b)=>a[1]-b[1]),[e0,d0]=L[0],n0=Math.round((d0-h)/864e5);
+ let mes=-1,out='';
+ L.slice(1).forEach(([e,d])=>{const n=Math.round((d-h)/864e5),m=d.getFullYear()*12+d.getMonth();if(m!==mes){mes=m;out+=`<div class="fmes">${MES[d.getMonth()]}${d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():''}</div>`}
+  out+=`<button class="card fli${n===0?' hoy':n<=7?' pronto':''}" data-go="fecha-${e[0]}">${fThumb(e)}<span style="min-width:0"><h4>${esc(e[1])}</h4><span class="fdt">${['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][d.getDay()]} ${d.getDate()}</span></span><span class="fpill">${n===0?'Hoy':n===1?'Mañana':'En '+n+' días'}</span></button>`});
+ return hdr('Fechas especiales')+`<div class="pad fade" style="padding-top:12px"><p class="meta">Un saludo con sentido para compartir en cada fecha especial. Las fechas se calculan solas cada año.</p>
+ <button class="fhero" data-go="fecha-${e0[0]}" style="background:${FBG[e0[3]]||'#13203d'}"><img src="${fArte(e0[3])}" alt=""><span class="fht"><span class="tag">${n0===0?'Hoy':n0===1?'Mañana':'En '+n0+' días'} · ${esc(fechaC(d0))}</span><h3>${esc(e0[1])}</h3><span class="meta">Toca para ver y compartir el saludo</span></span></button>
+ <div class="stack">${out}</div>${sello()}</div>`};
 /* ================= COPPAS ================= */
 R.coppas=()=>{const hechos=COPPASOS.filter(x=>fichaLlena(x[10])).length;
  return hdr('COPPAS')+`<div class="banner">${scene(1010,320,'people')}<div class="bt"><div class="eyebrow">Comité Parroquial de Pastoral Social</div><h1>Servir juntos</h1></div></div>
