@@ -768,7 +768,7 @@ h3.bgr{font:600 12.5px/1.2 var(--ui);letter-spacing:.12em;text-transform:upperca
 .card.redf{margin-top:12px}.rfl{font:600 13px var(--ui);color:var(--soft)}
 .rf{display:block;margin-bottom:12px}.rf span{display:block;font:600 13px/1.3 var(--ui);color:var(--soft);margin-bottom:5px}
 .rf input,.rf textarea{width:100%;font:calc(16px*var(--fs))/1.45 var(--ui);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
-.rf textarea{resize:vertical}.rf2{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
+.rf textarea{resize:vertical}.rf2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}.rf2 input{min-width:0}
 .redprev{margin-top:18px}.rp-l{font:600 12.5px/1.2 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
 .rp-box{margin-top:8px;padding:14px;border:1px dashed var(--line);border-radius:16px}
 .rp-json{margin:8px 0 0;padding:12px;border-radius:12px;background:#12382e;color:#e9efe6;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word}
@@ -3637,7 +3637,7 @@ R.inicio=()=>{setTimeout(verHito,900);const L=LIT.hoy(),pal=palabraHoy(),lec=lec
  </div></div>
  ${nueva?'':`<div class="sec"><div class="row"><h3>Pendiente</h3><button class="lnk" data-go="avance">Mi camino · ${T.gen} %</button></div>${P.length?`<div class="stack">${P.map(liCard).join('')}</div>`:'<div class="card sem ok"><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">No tienes nada a medias. Buen momento para leer algo nuevo o para orar con calma.</div></div>'}</div>`}
  ${sello()}</div>`};
-const VER='4.14';const VERV='1.0';
+const VER='4.15';const VERV='1.0';
 function fichaLlena(n){const f=COPFICHAS[+n-1];if(!f)return false;const v=(S.fich&&S.fich[f[0]])||{};return Object.keys(v).length>0}
 function stats(){
  const totF=FL.length, leidas=FL.filter(f=>S.read[`f-${f.c}-${f.i}`]).length;
@@ -4388,15 +4388,13 @@ R.buzon=()=>{const r=S.msgRead||{},T=msgs(),L=T.slice().sort((a,b)=>(!!b.fijado-
  <div class="bhead"><div><div class="eyebrow">Pastoral Social · Línea de Jóvenes</div><h2>${nl?nl===1?'Tienes un mensaje nuevo':'Tienes '+nl+' mensajes nuevos':'Estás al día'}</h2><div class="bsub"><span class="meta">${L.length?L.length+(L.length===1?' mensaje':' mensajes')+' en total':'Aquí llegan los avisos de la Diócesis'}</span>${nl?'<button class="lnk" id="bleido">Marcar todo como leído</button>':''}</div></div></div>
  ${ev?`<button class="card bevt" data-go="msg-${esc(ev.id)}"><span class="bcal"><b>${isoD(ev.evento).getDate()}</b><i>${MES[isoD(ev.evento).getMonth()].slice(0,3)}</i></span><span><span class="tag">Próximo encuentro · ${esc(faltan(ev))}</span><h4>${esc(ev.titulo)}</h4><span class="meta">${esc(cuandoTxt(ev))}${ev.lugar?' · '+esc(ev.lugar):''}</span></span></button>`:''}
  <div class="card bavis"><div class="bav-r"><span class="bav-ic ${est}">${emb('alert')}</span><span><b>Avisos en el teléfono</b><span class="meta">${est==='on'?'Activados: te avisamos cuando llegue algo.':est==='bloq'?'Bloqueados en los ajustes del teléfono para esta app.':est==='no'?'Este navegador no muestra avisos. Instala la app para recibirlos.':'Desactivados. Actívalos para no perderte un encuentro.'}</span></span>
- ${est==='no'||est==='bloq'?'':`<label class="swt"><input type="checkbox" id="avtog" ${est==='on'?'checked':''} aria-label="Avisarme cuando llegue un mensaje"><i></i></label>`}</div>
- <button class="bav-ver" id="bvermuestra">${emb('chat')} Ver cómo llega un aviso</button></div>
+ ${est==='no'||est==='bloq'?'':`<label class="swt"><input type="checkbox" id="avtog" ${est==='on'?'checked':''} aria-label="Avisarme cuando llegue un mensaje"><i></i></label>`}</div></div>
  ${tipos.length>1?`<div class="chips" style="margin-top:14px"><button class="chip ${bfil?'':'sel'}" data-bf="">Todos</button>${tipos.map(k=>`<button class="chip ${bfil===k?'sel':''}" data-bf="${k}">${esc((TIPO[k]||TIPO.aviso)[0])}</button>`).join('')}</div>`:''}
  ${L.length?`${nue.length?`<div class="sec" style="margin-top:16px"><h3 class="bgr">Nuevos</h3><div class="stack">${nue.map(item).join('')}</div></div>`:''}
  ${vie.length?`<div class="sec" style="margin-top:${nue.length?20:16}px"><h3 class="bgr">${nue.length?'Anteriores':'Mensajes'}</h3><div class="stack">${vie.map(item).join('')}</div></div>`:''}
  ${!F.length?'<p class="meta" style="margin-top:14px">No hay mensajes de este tipo.</p>':''}`
  :`<div class="card bvacio"><span class="bic" style="--tc:#2a5d4e">${emb('chat')}</span><h4>Todavía no hay mensajes</h4><p class="meta">Cuando la Pastoral Social publique un encuentro, un material o un cambio de última hora, aparecerá aquí.</p></div>`}
- <div class="brev"><span class="meta">${revT||'Los mensajes quedan guardados aunque no haya conexión.'}</span><button class="btn alt" id="buzref">Buscar mensajes nuevos</button></div>
- <button class="card go" data-go="redactar" style="margin-top:18px"><span class="cemb">${emb('book')}</span><span><h4>¿Publicas los avisos?</h4><span class="meta">Prepara un mensaje, mira cómo llegará al teléfono y cópialo listo para publicar.</span></span></button>${sello()}</div>`};
+ <div class="brev"><span class="meta">${revT||'Los mensajes quedan guardados aunque no haya conexión.'}</span><button class="btn alt" id="buzref">Buscar mensajes nuevos</button></div>${sello()}</div>`};
 function fechaLarga(f){if(!f)return '';const[y,m,d]=f.split('-').map(Number);
  const M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
  return d+' de '+(M[m-1]||'')+' de '+y}
