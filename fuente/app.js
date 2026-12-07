@@ -24,6 +24,11 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearT
  save();
 }catch(e){}})();
 document.documentElement.style.setProperty('--fs',S.fs);
+/* Apariencia: automática (sigue al teléfono), clara u oscura */
+function aplicaTema(){const t=S.tema||'auto',H=document.documentElement;if(t==='auto')H.removeAttribute('data-theme');else H.setAttribute('data-theme',t==='oscuro'?'dark':'light');
+ const osc=t==='oscuro'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=osc?'#0a1a16':'#12382e';
+ let c=document.querySelector('meta[name=color-scheme]');if(!c){c=document.createElement('meta');c.name='color-scheme';document.head.appendChild(c)}c.content=t==='auto'?'light dark':osc?'dark':'light'}
+aplicaTema();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',aplicaTema)}catch(e){}
 const view=()=>location.hash.slice(1)||'inicio';
 const go=h=>{if(location.hash==='#'+h){render();foco()}else location.hash=h};
 // FOCO: id de un bloque al que hay que llegar dentro de la pantalla siguiente (lo usan el buscador y los índices).
@@ -79,7 +84,7 @@ function parentOf(v){let m;
  if(/^agui-/.test(v))return 'aguinaldos';
  if(/^nov-/.test(v))return 'novena';
  if(/^adv-/.test(v))return 'adviento';
- if(/^msg-/.test(v))return 'buzon';
+ if(/^msg-/.test(v)||v==='redactar')return 'buzon';
  if(/^quiz-/.test(v))return 'repaso';
  if(m=v.match(/^reu-c-(\d+)$/))return 'copf-'+m[1];
  if(m=v.match(/^reu-s-(\d+)$/))return 'sesion-'+m[1];
@@ -487,10 +492,25 @@ function verHito(){const n=racha();if(n<3)return;const ini=new Date();ini.setHou
  const cierra=()=>{d.classList.add('sale');setTimeout(()=>d.remove(),250);document.removeEventListener('keydown',esc_)},esc_=e=>{if(e.key==='Escape')cierra()};
  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-hok]'))cierra();else if(e.target.closest('[data-himg]')){tarjeta(HITOS[m],n+' días seguidos en oración','Mi camino');cierra()}});
  document.addEventListener('keydown',esc_);document.body.appendChild(d);setTimeout(()=>{const b=d.querySelector('[data-himg]');b&&b.focus()},60)}
-function recordatorio(){if(!RECOR)return `<button class="lnk recor" data-recor="1">Recordármelo cada día</button>`;
- return `<div class="recp"><label for="rhora">Hora</label><select id="rhora">${[5,6,7,8,9,12,13,18,19,20,21].map(h=>`<option value="${h}"${h===(S.rhora||6)?' selected':''}>${h<12?h+':00 a. m.':h===12?'12:00 m.':(h-12)+':00 p. m.'}</option>`).join('')}</select><button class="btn" data-ics="1">Agregar a mi calendario</button></div><div class="meta">Se crea un aviso diario en el calendario de tu celular.</div>`}
-function bajarIcs(){const h=+(($('#rhora')||{}).value||6);S.rhora=h;save();const d=new Date();d.setDate(d.getDate()+1);const p=n=>String(n).padStart(2,'0'),f=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(h)}0000`,st=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
- const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Caritas Caldas//ES','BEGIN:VEVENT','UID:momento-'+Date.now()+'@caritascaldas','DTSTAMP:'+st,'DTSTART:'+f,'DURATION:PT10M','RRULE:FREQ=DAILY','SUMMARY:Mi momento de oración','DESCRIPTION:La Palabra\\, el gesto del día y la oración en Cáritas Caldas: '+'https://davidobandoh-sudo.github.io/Pastoral-Social-Caldas---Estudio-DSI/','URL:'+'https://davidobandoh-sudo.github.io/Pastoral-Social-Caldas---Estudio-DSI/','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Tu momento de oración de hoy','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+/* Recordatorio diario: en la app de Android suena solo; en el navegador lo hace el calendario */
+const hhmm=(h,m)=>((h%12)||12)+':'+String(m).padStart(2,'0')+(h<12?' a. m.':' p. m.');
+function recordatorio(){const R0=S.recor,ln=LN();
+ if(R0&&R0.on&&ln&&!RECOR)return `<div class="recok"><span>${emb('time')}</span><span><b>Te lo recordamos cada día a las ${hhmm(R0.h,R0.m)}</b><button class="lnk" data-recor="1">Cambiar</button> · <button class="lnk" data-recoff="1">Quitar</button></span></div>`;
+ if(!RECOR)return `<button class="lnk recor" data-recor="1">Recordármelo cada día</button>`;
+ const h=R0?R0.h:(S.rhora||6),m=R0?R0.m:0,v=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+ return `<div class="recp"><label for="rhora">Hora</label><input type="time" id="rhora" value="${v}">${ln?`<button class="btn" data-recon="1">Activar</button></div><div class="meta">El teléfono te avisará con sonido todos los días a esa hora, aunque la app esté cerrada.</div>`
+ :`</div><div class="btns" style="margin-top:8px"><button class="btn" data-gcal="1">Crear en Google Calendar</button><button class="btn alt" data-ics="1">Otro calendario (.ics)</button></div><div class="meta">Se crea un evento que se repite cada día; tu calendario te avisa a esa hora. Revisa que el evento tenga una notificación «a la hora del evento». Con la app de Android instalada, el aviso suena solo.</div>`}`}
+const recHora=()=>{const v=(($('#rhora')||{}).value||'06:00').split(':').map(Number);return [v[0]||0,v[1]||0]};
+async function recActivar(){const[h,m]=recHora(),ln=LN();if(!ln)return;
+ if(!await pedirAvisos()){aviso('El teléfono no dejó mostrar avisos. Actívalos en los ajustes de la app.');return}
+ try{await ln.cancel({notifications:[{id:7701}]}).catch(()=>{});
+  await ln.schedule({notifications:[{id:7701,title:'Tu momento de oración',body:'La Palabra de hoy y el gesto del día te esperan.',smallIcon:'ic_stat_caritas',iconColor:'#12382E',schedule:{on:{hour:h,minute:m},allowWhileIdle:true},extra:{go:'inicio'}}]});
+  S.recor={h,m,on:true};S.rhora=h;save();RECOR=false;render();aviso('Listo: cada día a las '+hhmm(h,m))}catch(e){aviso('No se pudo programar el recordatorio')}}
+function recQuitar(){const ln=LN();if(ln)ln.cancel({notifications:[{id:7701}]}).catch(()=>{});S.recor=null;save();render();aviso('Recordatorio quitado')}
+function recGcal(){const[h,m]=recHora();S.rhora=h;save();const d=new Date();d.setDate(d.getDate()+1);d.setHours(h,m,0,0);const e=new Date(d.getTime()+15*6e4),p=n=>String(n).padStart(2,'0'),f=x=>x.getFullYear()+p(x.getMonth()+1)+p(x.getDate())+'T'+p(x.getHours())+p(x.getMinutes())+'00';
+ window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=America/Bogota&text='+encodeURIComponent('Mi momento de oración')+'&dates='+f(d)+'/'+f(e)+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY')+'&details='+encodeURIComponent('La Palabra, el gesto del día y la oración en Cáritas Caldas: '+APPURL),'_blank');RECOR=false;render()}
+function bajarIcs(){const[h,m]=recHora();S.rhora=h;save();const d=new Date();d.setDate(d.getDate()+1);const p=n=>String(n).padStart(2,'0'),f=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(h)}${p(m)}00`,st=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Caritas Caldas//ES','BEGIN:VEVENT','UID:momento-'+Date.now()+'@caritascaldas','DTSTAMP:'+st,'DTSTART;TZID=America/Bogota:'+f,'DURATION:PT10M','RRULE:FREQ=DAILY','SUMMARY:Mi momento de oración','DESCRIPTION:La Palabra\\, el gesto del día y la oración en Cáritas Caldas: '+APPURL,'URL:'+APPURL,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Tu momento de oración de hoy','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='momento-de-oracion.ics';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500);RECOR=false;render()}
 /* Las oraciones que se mencionan, a un toque y sin salir de la página */
 function oraVer(nom,lbl){const L=nom.map(n=>ORAC.find(o=>o[0]===n)).filter(Boolean);if(!L.length)return '';
@@ -544,7 +564,7 @@ R.inicio=()=>{setTimeout(verHito,900);const L=LIT.hoy(),pal=palabraHoy(),lec=lec
  </div></div>
  ${nueva?'':`<div class="sec"><div class="row"><h3>Pendiente</h3><button class="lnk" data-go="avance">Mi camino · ${T.gen} %</button></div>${P.length?`<div class="stack">${P.map(liCard).join('')}</div>`:'<div class="card sem ok"><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">No tienes nada a medias. Buen momento para leer algo nuevo o para orar con calma.</div></div>'}</div>`}
  ${sello()}</div>`};
-const VER='4.13';const VERV='1.0';
+const VER='4.14';const VERV='1.0';
 function fichaLlena(n){const f=COPFICHAS[+n-1];if(!f)return false;const v=(S.fich&&S.fich[f[0]])||{};return Object.keys(v).length>0}
 function stats(){
  const totF=FL.length, leidas=FL.filter(f=>S.read[`f-${f.c}-${f.i}`]).length;
@@ -641,7 +661,7 @@ function quizView(n){if(!Q||Q.n!==n)startQuiz(n);const back=n===13?'historia':n?
  const q=Q.qs[Q.i],done=Q.pick!==null;
  return hdr(`Pregunta ${Q.i+1} de ${Q.qs.length}`,back)+`<div class="pad fade" style="padding-top:14px"><div class="bar" style="margin:0 0 14px"><i style="width:${Q.i/Q.qs.length*100}%"></i></div><h1 style="font-size:24px;margin-bottom:14px">${esc(q.p)}</h1><div class="stack">${q.o.map((o,i)=>`<button class="opt ${done?(o.ok?'ok':i===Q.pick?'no':''):''}" data-o="${i}" ${done?'disabled':''}>${esc(o.t)}</button>`).join('')}</div>${done?`<div class="key" style="margin-top:14px;font-weight:500">${esc(q.e)}</div><button class="btn" style="width:100%" id="nxt">${Q.i+1<Q.qs.length?'Siguiente':'Ver resultado'}</button>`:''}</div>`}
 R.dsi=()=>hdr('Doctrina Social')+`<div class="banner">${scene(404,320,'book')}<div class="bt"><div class="eyebrow">Para estudiar y preparar</div><h1>Doctrina Social de la Iglesia</h1></div></div><div class="pad fade" style="padding-top:14px">${avanceDSI()}<div class="stack">${[['temas','Temas','Los 12 capítulos, '+FL.length+' fichas','book'],['preguntar','Dudas','88 preguntas frecuentes por categorías','chat'],['repaso','Repasar','Tarjetas y evaluaciones','cards'],['historia','Historia','Diez etapas, del Éxodo a hoy','time'],['documentos','Documentos','De Rerum novarum a hoy','scale'],['metodo','Método pastoral','Ver, juzgar, actuar, revisar, celebrar','compass'],['frases','Frases','Palabras de santos y papas','quote'],['testigos','Testigos','Quienes la vivieron','people'],['glosario','Glosario','Términos clave','libro'],['novedades','Lo nuevo','Actualizaciones desde 2016','star']].map(x=>`<button class="card li" data-go="${x[0]}"><span class="cemb">${emb(x[3])}</span><span><h4>${esc(x[1])}</h4><span class="meta">${esc(x[2])}</span></span></button>`).join('')}</div>${sello()}</div>`;
-R.mas=()=>hdr('Más')+`<div class="pad fade" style="padding-top:12px"><div class="stack">${[['buzon','Buzón',(msgNoLeidos()?msgNoLeidos()+' mensaje'+(msgNoLeidos()>1?'s':'')+' sin leer':'Avisos de la Pastoral Social'),'chat'],['diocesis','Nuestra Diócesis','Caldas: historia, obispos y territorio','church'],['diario','Mi diario',Object.keys(S.diario||{}).length?Object.keys(S.diario).length+' días escritos':'Una línea al día, solo para ti','book'],['guardados','Mis guardados y notas',Object.keys(S.fav).length+' guardados','star'],['siglas','Siglas y fuentes','Cómo leer las citas','libro'],['privacidad','Privacidad','Qué guarda y qué no guarda','heart']].map(x=>`<button class="card li" data-go="${x[0]}"><span class="cemb">${emb(x[3])}</span><span><h4>${esc(x[1])}</h4><span class="meta">${esc(x[2])}</span></span></button>`).join('')}</div>${sello()}</div>`;
+R.mas=()=>hdr('Más')+`<div class="pad fade" style="padding-top:12px"><div class="card apar"><span class="tag">Apariencia</span><span class="meta" style="display:block;margin-top:2px">Automática sigue el modo claro u oscuro de tu teléfono.</span><div class="seg" role="radiogroup" aria-label="Apariencia" style="margin-top:8px">${[['auto','Automática'],['claro','Clara'],['oscuro','Oscura']].map(t=>`<button class="${(S.tema||'auto')===t[0]?'sel':''}" data-tema="${t[0]}" role="radio" aria-checked="${(S.tema||'auto')===t[0]}">${t[1]}</button>`).join('')}</div></div><div class="stack" style="margin-top:10px">${[['buzon','Buzón',(msgNoLeidos()?msgNoLeidos()+' mensaje'+(msgNoLeidos()>1?'s':'')+' sin leer':'Avisos de la Pastoral Social'),'chat'],['diocesis','Nuestra Diócesis','Caldas: historia, obispos y territorio','church'],['diario','Mi diario',Object.keys(S.diario||{}).length?Object.keys(S.diario).length+' días escritos':'Una línea al día, solo para ti','book'],['guardados','Mis guardados y notas',Object.keys(S.fav).length+' guardados','star'],['siglas','Siglas y fuentes','Cómo leer las citas','libro'],['privacidad','Privacidad','Qué guarda y qué no guarda','heart']].map(x=>`<button class="card li" data-go="${x[0]}"><span class="cemb">${emb(x[3])}</span><span><h4>${esc(x[1])}</h4><span class="meta">${esc(x[2])}</span></span></button>`).join('')}</div>${sello()}</div>`;
 R.documentos=()=>hdr('Documentos')+`<div class="pad fade" style="padding-top:12px"><div class="stack">${PERIODOS.map(p=>`<div class="sec" style="margin-top:10px"><h3 style="font-size:21px">${p[2]}</h3><p class="meta" style="margin:2px 0 8px">${p[3]}</p><div class="stack">${DOCS.filter(d=>d[0]>=p[0]&&d[0]<p[1]).map(d=>`<div class="card tl" id="doc-${DOCS.indexOf(d)}"><span class="y">${d[0]}</span><h4>${esc(d[1])}</h4><div class="meta">${esc(d[3])} · ${esc(d[4])} · ${esc(d[2])}</div>${trad(d[1])}<div style="margin-top:4px;font:16px/1.4 var(--read)">${esc(d[5])}</div>${d[6]?`<a class="lnk" href="${d[6]}" target="_blank" rel="noopener">Leer el texto</a>`:''}</div>`).join('')}</div></div>`).join('')}</div></div>`;
 R.novedades=()=>hdr('Después del DOCAT')+`<div class="pad fade" style="padding-top:12px"><p class="meta">El DOCAT es de 2016. Esto es lo que debes tener presente hoy.</p><div class="stack">${NUEVO.map(n=>`<div class="card"><span class="tag">${esc(n[0])}</span><div style="font:17px/1.45 var(--read);margin-top:3px">${esc(n[1])}</div></div>`).join('')}</div></div>`;
 R.metodo=()=>hdr('Método pastoral')+`<div class="pad fade" style="padding-top:12px">${cicloM()}<div class="stack" style="margin-top:12px">${METODO.map((m,i)=>`<div class="card moment"><div class="n">${i+1}</div><div><h4>${m[0]}</h4><p>${esc(m[1])}</p><div class="meta" style="margin-top:5px">${esc(m[2])}</div></div></div>`).join('')}</div><div class="card" style="margin-top:12px"><span class="tag">Itinerario</span><div style="font:17px/1.45 var(--read);margin-top:3px">Cuidar forma el ser en lo espiritual, humano, doctrinal y comunitario. Servir es acción solidaria gratuita. Transformar es cambiar relaciones y estructuras desde el Evangelio.</div></div></div>`;
@@ -899,7 +919,7 @@ R.lectio=()=>{const L=LIT.hoy(),c=lecturasCache()[L.fecha]||null;
  <div class="eyebrow">${esc(L.dia)} ${L.diaNum} de ${esc(L.mes)} · ciclo ${L.ciclo}${L.domingo?'':' · año '+L.ferial}</div>
  <h1 style="font-size:27px;margin:4px 0 8px">${esc(L.titulo)}</h1>
  ${oir('lectio',()=>['Lectio divina. '+L.titulo,'Antes de empezar. Busca un lugar donde no te interrumpan y apaga lo que suene. Haz la señal de la cruz y pide al Espíritu Santo que te ayude a entender. No tengas prisa.',...LECTIO5.flatMap((l,i)=>['Paso '+(i+1)+'. '+l[0]+'. '+l[1],l[3],...l[4],l[5]])])}
- <div id="lect" class="card litcard"><span class="cdot ${L.color}"></span><div>${c?`<div class="meta">Evangelio de hoy</div><div style="font:600 calc(19px*var(--fs))/1.4 var(--ui);color:var(--pine)">${esc(c.ev)}</div><div class="meta" style="margin-top:4px">1.ª lectura: ${esc(c.p)}${c.p2?' · 2.ª: '+esc(c.p2):''} · ${esc(c.s)}</div>`:'<div class="meta">Buscando las lecturas de hoy…</div>'}</div></div>
+ <div id="lect" class="card litcard"><span class="cdot ${L.color}"></span><div>${c?`<div class="meta">Evangelio de hoy</div><div style="font:600 calc(19px*var(--fs))/1.4 var(--ui);color:var(--pinet)">${esc(c.ev)}</div><div class="meta" style="margin-top:4px">1.ª lectura: ${esc(c.p)}${c.p2?' · 2.ª: '+esc(c.p2):''} · ${esc(c.s)}</div>`:'<div class="meta">Buscando las lecturas de hoy…</div>'}</div></div>
  <p class="meta" style="margin-top:8px">La referencia sigue el leccionario romano. En Colombia algunas solemnidades se trasladan al domingo, así que conviene confirmarlo con el calendario de la Diócesis.</p>
  <div class="card biblia" style="margin-top:12px"><span class="tag">Leer el texto bíblico</span>
   <div class="meta" style="margin:4px 0 10px">Sin conexión, puede leerse la cita indicada arriba en cualquier Biblia. <details class="porq"><summary>Por qué el texto no está dentro de la app</summary>Las traducciones católicas al español están protegidas por derechos de autor, de modo que se consulta en estas fuentes.</details></div>
@@ -963,7 +983,7 @@ R.anolit=()=>{const L=LIT.hoy();
  ['Pascua','Cincuenta días hasta Pentecostés. Blanco.','Pentecostés: '+L.pentecostes],
  ['Tiempo Ordinario (segunda parte)','Hasta la semana 34, que cierra con Cristo Rey. Verde.','']];
  return hdr('El año litúrgico')+`<div class="pad fade" style="padding-top:14px">
- <div class="card litcard"><span class="cdot ${L.color}"></span><div><div class="meta">Hoy</div><div style="font:600 calc(18px*var(--fs))/1.35 var(--ui);color:var(--pine)">${esc(L.titulo)}</div><div class="meta" style="margin-top:3px">Año litúrgico ${L.anoLit} · ciclo dominical ${L.ciclo} · año ferial ${L.ferial}</div></div></div>
+ <div class="card litcard"><span class="cdot ${L.color}"></span><div><div class="meta">Hoy</div><div style="font:600 calc(18px*var(--fs))/1.35 var(--ui);color:var(--pinet)">${esc(L.titulo)}</div><div class="meta" style="margin-top:3px">Año litúrgico ${L.anoLit} · ciclo dominical ${L.ciclo} · año ferial ${L.ferial}</div></div></div>
  <p class="reader" style="margin-top:12px">El año litúrgico empieza el primer domingo de Adviento. Los domingos siguen un ciclo de tres años (A, B, C) y los días de semana uno de dos (I y II).</p>
  <div class="sec"><h3>Los tiempos, en orden</h3><div class="stack">${et.map((e,i)=>`<div class="card moment"><div class="n">${i+1}</div><div><h4 style="margin:0;font:600 17px var(--ui)">${esc(e[0])}</h4><div style="font:calc(16px*var(--fs))/1.45 var(--read)">${esc(e[1])}</div>${e[2]?`<div class="meta" style="margin-top:3px">${esc(e[2])}</div>`:''}</div></div>`).join('')}</div></div>${sello()}</div>`};
 
@@ -1221,48 +1241,126 @@ const BUZON_URL='https://davidobandoh-sudo.github.io/Pastoral-Social-Caldas---Es
 function msgs(){try{const d=JSON.parse(localStorage.getItem('buzon')||'null');return (d&&d.mensajes)||[]}catch(e){return []}}
 function msgNoLeidos(){const r=S.msgRead||{};return msgs().filter(m=>!r[m.id]).length}
 function marcarLeido(id){S.msgRead=S.msgRead||{};S.msgRead[id]=1;save()}
-function avisar(n){
- if(!S.msgAviso)return;
- if(typeof Notification==='undefined'||Notification.permission!=='granted')return;
- try{new Notification(n===1?'Un mensaje nuevo en el buzón':n+' mensajes nuevos en el buzón',
-  {body:'Cáritas Caldas · Pastoral Social',icon:'icon-192.png',tag:'buzon'})}catch(e){}
-}
+const TIPO={aviso:['Aviso','chat','#2a5d4e'],encuentro:['Encuentro','people','#a8741f'],formacion:['Formación','book','#3d5a99'],oracion:['Oración','dove','#7a4f9a'],urgente:['Urgente','alert','#b23a32']};
+const tipoDe=m=>TIPO[m.tipo]||TIPO.aviso;
+const LN=()=>{try{return NATIVO()&&Capacitor.Plugins.LocalNotifications}catch(e){return null}};
+const hoyIso=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+const isoD=f=>{const[y,m,d]=(f||'').split('-').map(Number);return y?new Date(y,m-1,d,12):null};
+const diasA=f=>{const a=isoD(f),b=isoD(hoyIso());return a?Math.round((a-b)/864e5):null};
+function relFecha(f){const n=diasA(f);if(n===null)return '';if(n===0)return 'Hoy';if(n===-1)return 'Ayer';if(n<0&&n>-7)return 'Hace '+(-n)+' días';const d=isoD(f);return d.getDate()+' '+MES[d.getMonth()].slice(0,3)+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'')}
+function horaTxt(h){if(!h)return '';const[H,M]=h.split(':').map(Number);if(isNaN(H))return h;return ((H%12)||12)+':'+String(M||0).padStart(2,'0')+(H<12?' a. m.':' p. m.')}
+function cuandoTxt(m){if(m.evento){const d=isoD(m.evento);return ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][d.getDay()]+' '+d.getDate()+' de '+MES[d.getMonth()]+(m.hora?', '+horaTxt(m.hora):'')}return m.cuando||''}
+function faltan(m){if(!m.evento)return '';const n=diasA(m.evento);return n<0?'Ya pasó':n===0?'Es hoy':n===1?'Es mañana':'Faltan '+n+' días'}
+const proxEvento=()=>msgs().filter(m=>m.evento&&diasA(m.evento)>=0).sort((a,b)=>a.evento.localeCompare(b.evento))[0];
+function gcal(m){const p=n=>String(n).padStart(2,'0'),d=isoD(m.evento);let dt;
+ if(m.hora){const[H,M]=m.hora.split(':').map(Number),a=new Date(d);a.setHours(H,M||0,0);const b=new Date(a.getTime()+2*36e5),f=x=>x.getFullYear()+p(x.getMonth()+1)+p(x.getDate())+'T'+p(x.getHours())+p(x.getMinutes())+'00';dt=f(a)+'/'+f(b)}
+ else{const b=new Date(d.getTime()+864e5),f=x=>x.getFullYear()+p(x.getMonth()+1)+p(x.getDate());dt=f(d)+'/'+f(b)}
+ return 'https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=America/Bogota&text='+encodeURIComponent(m.titulo)+'&dates='+dt+'&details='+encodeURIComponent((m.texto||'').slice(0,600)+'\n\n'+FIRMA)+(m.lugar?'&location='+encodeURIComponent(m.lugar):'')}
+const mapa=l=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(l+', Caldas, Antioquia');
+/* Lo que dice el aviso del teléfono: el título del mensaje y, si es un encuentro, cuándo y dónde */
+function avisoTexto(L){if(L.length>1)return [L.length+' mensajes nuevos de la Pastoral Social',L.map(m=>m.titulo).join(' · ')];
+ const m=L[0],t=tipoDe(m),c=cuandoTxt(m);return [(m.tipo==='urgente'?'Urgente: ':'')+m.titulo,(c?c+(m.lugar?' · '+m.lugar:'')+'. ':'')+((m.texto||'').split('\n')[0]).slice(0,140)]}
+function notificar(L,prueba){const[t,b]=avisoTexto(L),go=L.length===1&&!prueba?'msg-'+L[0].id:'buzon';
+ const ln=LN();if(ln){ln.schedule({notifications:[{id:Math.floor(Date.now()%2e9),title:t,body:b,largeBody:b,smallIcon:'ic_stat_caritas',iconColor:'#12382E',extra:{go}}]}).catch(()=>{});return true}
+ if(typeof Notification==='undefined'||Notification.permission!=='granted')return false;
+ const o={body:b,icon:'icon-192.png',badge:'icon-192.png',tag:'buzon-'+go,data:{go}};
+ if(navigator.serviceWorker&&navigator.serviceWorker.controller){navigator.serviceWorker.ready.then(r=>r.showNotification(t,o)).catch(()=>{});return true}
+ try{const n=new Notification(t,o);n.onclick=()=>{window.focus();go&&(location.hash=go)};return true}catch(e){return false}}
+function avisar(L){if(S.msgAviso&&L.length)notificar(L)}
+(()=>{const ln=LN();if(ln)try{ln.addListener('localNotificationActionPerformed',e=>{const g=e&&e.notification&&e.notification.extra&&e.notification.extra.go;if(g)location.hash=g})}catch(e){}})();
+async function pedirAvisos(){const ln=LN();
+ if(ln){try{let p=await ln.checkPermissions();if(p.display!=='granted')p=await ln.requestPermissions();return p.display==='granted'}catch(e){return false}}
+ if(typeof Notification==='undefined')return false;if(Notification.permission==='granted')return true;if(Notification.permission==='denied')return false;
+ try{return (await Notification.requestPermission())==='granted'}catch(e){return false}}
+function estadoAvisos(){if(LN())return S.msgAviso?'on':'off';if(typeof Notification==='undefined')return 'no';if(Notification.permission==='denied')return 'bloq';return S.msgAviso&&Notification.permission==='granted'?'on':'off'}
 function traerMensajes(cb){
  if(!navigator.onLine){cb&&cb(0);return}
  fetch(BUZON_URL+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!Array.isArray(j.mensajes)){cb&&cb(0);return}
-  const antes=new Set(msgs().map(m=>m.id));
-  localStorage.setItem('buzon',JSON.stringify(j));
-  const nuevos=j.mensajes.filter(m=>!antes.has(m.id)&&!(S.msgRead&&S.msgRead[m.id])).length;
-  if(nuevos>0&&antes.size>0)avisar(nuevos);
-  cb&&cb(nuevos);
+  const antes=new Set(msgs().map(m=>m.id)),primera=!localStorage.getItem('buzon');
+  localStorage.setItem('buzon',JSON.stringify(j));S.buzRev=Date.now();save();
+  const N=j.mensajes.filter(m=>!antes.has(m.id)&&!(S.msgRead&&S.msgRead[m.id]));
+  if(N.length&&!primera)avisar(N);
+  cb&&cb(N.length);
  }).catch(()=>cb&&cb(0));
 }
-const TIPO={aviso:['Aviso','chat'],encuentro:['Encuentro','people'],formacion:['Formación','book'],oracion:['Oración','dove'],urgente:['Urgente','heart']};
-R.buzon=()=>{const L=msgs().slice().sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')),r=S.msgRead||{};
- const permiso=(typeof Notification!=='undefined')?Notification.permission:'no';
+/* Una pantalla de teléfono de muestra con el aviso tal como llega */
+function telAviso(L,modo){const d=new Date(),p=n=>String(n).padStart(2,'0'),[t,b]=avisoTexto(L);
+ const fecha=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][d.getDay()]+', '+d.getDate()+' de '+MES[d.getMonth()];
+ const card=`<div class="ntf"><div class="ntf-h"><img src="icon-192.png" alt=""><span>Cáritas Caldas</span><span class="ntf-t">· ahora</span></div><b>${esc(t)}</b><p>${esc(b)}</p></div>`;
+ return `<div class="tel ${modo==='uso'?'uso':''}" aria-label="Muestra de cómo se ve el aviso en el teléfono"><div class="tel-s"><div class="tel-bar"><span>${p(d.getHours())}:${p(d.getMinutes())}</span><span class="tel-ic"><i></i><i></i><i></i></span></div>
+ <div class="tel-lock"><div class="tel-hora">${p(d.getHours())}:${p(d.getMinutes())}</div><div class="tel-fecha">${fecha}</div></div>
+ <div class="tel-app"><div class="tel-appbar"></div><div class="tel-l"></div><div class="tel-l c"></div><div class="tel-l"></div></div>
+ <div class="tel-n">${card}</div></div></div>`}
+function muestraAviso(L){const o=document.createElement('div');o.className='hojaN';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Cómo llega un aviso');
+ const est=estadoAvisos();
+ o.innerHTML=`<div class="hojaN-c"><div class="hojaN-h"><h3>Así les llega el aviso</h3><button class="ic" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+ <div class="seg" role="tablist"><button class="sel" data-modo="lock" role="tab" aria-selected="true">Teléfono bloqueado</button><button data-modo="uso" role="tab" aria-selected="false">Mientras lo usan</button></div>
+ ${telAviso(L,'lock')}
+ <p class="meta" style="margin:12px 2px 0">Al tocarlo se abre la app directamente en el mensaje. El aviso llega cuando la app revisa el buzón: al abrirla o al volver a ella, y en el teléfono queda guardado aunque no haya internet.</p>
+ <div class="btns" style="margin-top:12px">${est==='no'?'':`<button class="btn" data-probar>Enviarme un aviso de prueba</button>`}</div></div>`;
+ const cerrar=()=>{o.remove();document.removeEventListener('keydown',k)},k=e=>{if(e.key==='Escape')cerrar()};document.addEventListener('keydown',k);
+ o.addEventListener('click',async e=>{const t=e.target;if(t===o||t.closest('[data-cerrar]'))return cerrar();
+  const md=t.closest('[data-modo]');if(md){o.querySelectorAll('[data-modo]').forEach(x=>{x.classList.toggle('sel',x===md);x.setAttribute('aria-selected',x===md)});o.querySelector('.tel').classList.toggle('uso',md.dataset.modo==='uso');return}
+  if(t.closest('[data-probar]')){const ok=await pedirAvisos();if(!ok){aviso('El teléfono no dejó mostrar avisos. Actívalos en los ajustes de la app.');return}notificar(L,true);aviso('Listo: mira la barra de avisos de tu teléfono')}});
+ document.body.appendChild(o);o.querySelector('[data-modo]').focus()}
+let bfil='';
+R.buzon=()=>{const r=S.msgRead||{},T=msgs(),L=T.slice().sort((a,b)=>(!!b.fijado-!!a.fijado)||(b.fecha||'').localeCompare(a.fecha||'')),nl=L.filter(m=>!r[m.id]).length,ev=proxEvento(),est=estadoAvisos();
+ const tipos=[...new Set(L.map(m=>m.tipo||'aviso'))],F=L.filter(m=>!bfil||(m.tipo||'aviso')===bfil),nue=F.filter(m=>!r[m.id]),vie=F.filter(m=>r[m.id]);
+ const item=m=>{const t=tipoDe(m),c=cuandoTxt(m);return `<button class="card bmsg${r[m.id]?'':' nuevo'}${m.tipo==='urgente'?' urg':''}" data-go="msg-${esc(m.id)}" style="--tc:${t[2]}"><span class="bic">${emb(t[1])}</span><span class="bct">
+  <span class="bmeta">${r[m.id]?'':'<span class="punto" aria-label="Sin leer"></span>'}<span class="btipo">${esc(t[0])}</span>${m.fijado?'<span class="bfij">Fijado</span>':''}<span class="bfe">${esc(relFecha(m.fecha))}</span></span>
+  <h4>${esc(m.titulo)}</h4>${c?`<span class="bcuando">${esc(c)}${m.lugar?' · '+esc(m.lugar):''}</span>`:''}<span class="meta corte">${esc((m.texto||'').split('\n')[0])}</span></span></button>`};
+ const rev=S.buzRev?Math.round((Date.now()-S.buzRev)/6e4):null,revT=rev===null?'':rev<1?'Revisado hace un momento':rev<60?'Revisado hace '+rev+' min':'Revisado hace '+Math.round(rev/60)+' h';
  return hdr('Buzón')+`<div class="pad fade" style="padding-top:14px">
- <div class="card avisos"><label class="chk"><input type="checkbox" id="avtog" ${S.msgAviso?'checked':''}><span><b>Avisarme cuando llegue un mensaje</b><br><span class="meta">${permiso==='no'?'Este dispositivo no admite avisos.':permiso==='denied'?'Los avisos están desactivados en los ajustes de este dispositivo.':'El aviso aparece al entrar, cuando hay algo nuevo.'}</span></span></label></div>
- <div id="buzlist">${L.length?`<div class="stack" style="margin-top:12px">${L.map(m=>{const t=TIPO[m.tipo]||TIPO.aviso;
-  return `<button class="card msg ${r[m.id]?'':'nuevo'}" data-go="msg-${esc(m.id)}"><span class="cemb">${emb(t[1])}</span><span>
-   <span class="meta">${esc(t[0])} · ${esc(fechaLarga(m.fecha))}</span>
-   <h4>${esc(m.titulo)}</h4>
-   <span class="meta corte">${esc((m.texto||'').split('\n')[0])}</span>
-   ${r[m.id]?'':'<span class="punto"></span>'}</span></button>`}).join('')}</div>`
- :'<div class="card" style="margin-top:12px"><div class="meta">Todavía no hay mensajes. Cuando la Pastoral Social publique algo, aparecerá aquí.</div></div>'}</div>
- <div class="btns" style="margin-top:14px"><button class="btn alt" id="buzref">Buscar mensajes nuevos</button></div>
- <p class="meta" style="margin-top:10px">Los mensajes quedan disponibles aunque no haya conexión. El buzón es solo para recibir los avisos de la Pastoral Social.</p>${sello()}</div>`};
+ <div class="bhead"><div><div class="eyebrow">Pastoral Social · Línea de Jóvenes</div><h2>${nl?nl===1?'Tienes un mensaje nuevo':'Tienes '+nl+' mensajes nuevos':'Estás al día'}</h2><div class="bsub"><span class="meta">${L.length?L.length+(L.length===1?' mensaje':' mensajes')+' en total':'Aquí llegan los avisos de la Diócesis'}</span>${nl?'<button class="lnk" id="bleido">Marcar todo como leído</button>':''}</div></div></div>
+ ${ev?`<button class="card bevt" data-go="msg-${esc(ev.id)}"><span class="bcal"><b>${isoD(ev.evento).getDate()}</b><i>${MES[isoD(ev.evento).getMonth()].slice(0,3)}</i></span><span><span class="tag">Próximo encuentro · ${esc(faltan(ev))}</span><h4>${esc(ev.titulo)}</h4><span class="meta">${esc(cuandoTxt(ev))}${ev.lugar?' · '+esc(ev.lugar):''}</span></span></button>`:''}
+ <div class="card bavis"><div class="bav-r"><span class="bav-ic ${est}">${emb('alert')}</span><span><b>Avisos en el teléfono</b><span class="meta">${est==='on'?'Activados: te avisamos cuando llegue algo.':est==='bloq'?'Bloqueados en los ajustes del teléfono para esta app.':est==='no'?'Este navegador no muestra avisos. Instala la app para recibirlos.':'Desactivados. Actívalos para no perderte un encuentro.'}</span></span>
+ ${est==='no'||est==='bloq'?'':`<label class="swt"><input type="checkbox" id="avtog" ${est==='on'?'checked':''} aria-label="Avisarme cuando llegue un mensaje"><i></i></label>`}</div>
+ <button class="bav-ver" id="bvermuestra">${emb('chat')} Ver cómo llega un aviso</button></div>
+ ${tipos.length>1?`<div class="chips" style="margin-top:14px"><button class="chip ${bfil?'':'sel'}" data-bf="">Todos</button>${tipos.map(k=>`<button class="chip ${bfil===k?'sel':''}" data-bf="${k}">${esc((TIPO[k]||TIPO.aviso)[0])}</button>`).join('')}</div>`:''}
+ ${L.length?`${nue.length?`<div class="sec" style="margin-top:16px"><h3 class="bgr">Nuevos</h3><div class="stack">${nue.map(item).join('')}</div></div>`:''}
+ ${vie.length?`<div class="sec" style="margin-top:${nue.length?20:16}px"><h3 class="bgr">${nue.length?'Anteriores':'Mensajes'}</h3><div class="stack">${vie.map(item).join('')}</div></div>`:''}
+ ${!F.length?'<p class="meta" style="margin-top:14px">No hay mensajes de este tipo.</p>':''}`
+ :`<div class="card bvacio"><span class="bic" style="--tc:#2a5d4e">${emb('chat')}</span><h4>Todavía no hay mensajes</h4><p class="meta">Cuando la Pastoral Social publique un encuentro, un material o un cambio de última hora, aparecerá aquí.</p></div>`}
+ <div class="brev"><span class="meta">${revT||'Los mensajes quedan guardados aunque no haya conexión.'}</span><button class="btn alt" id="buzref">Buscar mensajes nuevos</button></div>
+ <button class="card go" data-go="redactar" style="margin-top:18px"><span class="cemb">${emb('book')}</span><span><h4>¿Publicas los avisos?</h4><span class="meta">Prepara un mensaje, mira cómo llegará al teléfono y cópialo listo para publicar.</span></span></button>${sello()}</div>`};
 function fechaLarga(f){if(!f)return '';const[y,m,d]=f.split('-').map(Number);
  const M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
  return d+' de '+(M[m-1]||'')+' de '+y}
-function msgView(id){const m=msgs().find(x=>x.id===id);if(!m)return R.buzon();
- marcarLeido(m.id);const t=TIPO[m.tipo]||TIPO.aviso;
- return hdr('Mensaje')+`<div class="pad fade" style="padding-top:14px">
- <div class="eyebrow">${esc(t[0])} · ${esc(fechaLarga(m.fecha))}</div>
- <h1 style="font-size:28px;margin:4px 0 10px">${esc(m.titulo)}</h1>
- ${(m.cuando||m.lugar)?`<div class="card goal"><span class="tag">Cuándo y dónde</span><div style="font:calc(16.5px*var(--fs))/1.5 var(--read);margin-top:4px">${esc([m.cuando,m.lugar].filter(Boolean).join(' · '))}</div></div>`:''}
- <div class="reader" style="margin-top:12px;white-space:pre-line">${esc(m.texto||'')}</div>
- <div class="btns" style="margin-top:16px"><button class="btn alt" id="msgcop" data-id="${esc(m.id)}">${compLbl('Copiar para compartir')}</button></div>${sello()}</div>`}
+function msgCuerpo(m,prev){const t=tipoDe(m),c=cuandoTxt(m);
+ return `<div class="mhero" style="--tc:${t[2]}"><span class="bic">${emb(t[1])}</span><div><div class="eyebrow">${esc(t[0])} · ${esc(fechaLarga(m.fecha)||'Hoy')}</div><h1>${esc(m.titulo||(prev?'Título del mensaje':''))}</h1></div></div>
+ ${(c||m.lugar)?`<div class="card mwhen">${m.evento?`<span class="bcal"><b>${isoD(m.evento).getDate()}</b><i>${MES[isoD(m.evento).getMonth()].slice(0,3)}</i></span>`:''}<span class="mw-t">${c?`<b>${esc(c)}</b>`:''}${m.lugar?`<span>${esc(m.lugar)}</span>`:''}${m.evento?`<span class="tag">${esc(faltan(m))}</span>`:''}</span></div>
+ ${m.evento||m.lugar?`<div class="mact">${m.evento&&diasA(m.evento)>=0?`<a class="btn alt" href="${gcal(m)}" target="_blank" rel="noopener">Agregar al calendario</a>`:''}${m.lugar?`<a class="btn alt" href="${mapa(m.lugar)}" target="_blank" rel="noopener">Cómo llegar</a>`:''}</div>`:''}`:''}
+ <div class="reader" style="margin-top:14px;white-space:pre-line">${esc(m.texto||(prev?'Aquí va el texto del mensaje.':''))}</div>
+ ${m.enlace?`<div class="btns" style="margin-top:14px"><a class="btn" href="${esc(m.enlace)}" target="_blank" rel="noopener">${esc(m.enlaceTxt||'Abrir el material')}</a></div>`:''}`}
+function msgView(id){const L=msgs().slice().sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')),i=L.findIndex(x=>x.id===id),m=L[i];if(!m)return R.buzon();
+ marcarLeido(m.id);const a=L[i-1],b=L[i+1];
+ return hdr('Mensaje')+`<div class="pad fade" style="padding-top:14px">${msgCuerpo(m)}
+ <div class="btns" style="margin-top:16px"><button class="btn alt" id="msgcop" data-id="${esc(m.id)}">${compLbl('Copiar para compartir')}</button></div>
+ ${a||b?`<div class="mnav">${b?`<button class="card" data-go="msg-${esc(b.id)}"><span class="meta">Anterior</span><b>${esc(b.titulo)}</b></button>`:'<span></span>'}${a?`<button class="card r" data-go="msg-${esc(a.id)}"><span class="meta">Más reciente</span><b>${esc(a.titulo)}</b></button>`:''}</div>`:''}${sello()}</div>`}
+/* Para quien publica: escribir el mensaje, ver cómo llega y copiarlo listo */
+const BORR0={tipo:'encuentro',titulo:'',texto:'',evento:'',hora:'',lugar:'',enlace:'',enlaceTxt:'',fijado:false};
+const slug=t=>(t||'mensaje').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+function borrador(){const b={...BORR0,...(S.borr||{})};const m={id:hoyIso()+'-'+slug(b.titulo),fecha:hoyIso(),tipo:b.tipo,titulo:b.titulo.trim(),texto:b.texto.trim()};
+ ['evento','hora','lugar','enlace','enlaceTxt'].forEach(k=>{if((b[k]||'').trim())m[k]=b[k].trim()});if(b.fijado)m.fijado=true;return m}
+function redPrev(){const m=borrador();return `<div class="rp-l">Así llega al teléfono</div>${telAviso([{...m,titulo:m.titulo||'Título del mensaje',texto:m.texto||'Aquí va el texto del mensaje.'}],'lock')}
+ <div class="rp-l" style="margin-top:18px">Así se ve en el buzón</div><div class="rp-box">${msgCuerpo(m,true)}</div>
+ <div class="rp-l" style="margin-top:18px">Listo para publicar</div><pre class="rp-json">${esc(JSON.stringify(m,null,1))}</pre>`}
+R.redactar=()=>{const b={...BORR0,...(S.borr||{})},f=(k,l,ph,t='text',extra='')=>`<label class="rf"><span>${l}</span><input type="${t}" data-borr="${k}" value="${esc(b[k]||'')}" placeholder="${esc(ph)}" ${extra}></label>`;
+ return hdr('Preparar un mensaje')+`<div class="pad fade" style="padding-top:14px">
+ <p class="meta">Escribe el aviso como lo leerían los jóvenes. Abajo ves en vivo cómo llega al teléfono y cómo queda en el buzón.</p>
+ <div class="card redf">
+  <span class="rfl">Tipo de mensaje</span><div class="chips" style="margin:6px 0 12px">${Object.keys(TIPO).map(k=>`<button class="chip ${b.tipo===k?'sel':''}" data-btipo="${k}">${TIPO[k][0]}</button>`).join('')}</div>
+  ${f('titulo','Título','Ej.: Segundo encuentro de jóvenes líderes','text','maxlength="80"')}
+  <label class="rf"><span>Mensaje</span><textarea data-borr="texto" rows="6" placeholder="Qué pasa, para quién es, qué deben llevar o preparar.">${esc(b.texto)}</textarea></label>
+  <div class="rf2">${f('evento','Fecha del encuentro','','date')}${f('hora','Hora','','time')}</div>
+  ${f('lugar','Lugar','Ej.: Casa de la Pastoral Social, Caldas')}
+  ${f('enlace','Enlace a un material (opcional)','https://…','url')}${f('enlaceTxt','Texto del botón (si hay enlace)','Ej.: Ver la guía del encuentro')}
+  <label class="chk" style="margin-top:6px"><input type="checkbox" data-borr="fijado" ${b.fijado?'checked':''}><span>Dejarlo fijado arriba del buzón</span></label>
+ </div>
+ <div id="redprev" class="redprev">${redPrev()}</div>
+ <div class="btns" style="margin-top:12px"><button class="btn" id="redcop">Copiar para publicar</button><button class="btn alt" id="redbor">Empezar otro</button></div>
+ <div class="card" style="margin-top:14px"><span class="tag">Cómo publicarlo</span><p class="meta" style="margin:6px 0 0">Abre el archivo <b>mensajes.json</b> del proyecto en GitHub, pega lo copiado como primer elemento dentro de «mensajes» (seguido de una coma) y guarda. En pocos minutos les llega a todos al abrir la app.</p></div>${sello()}</div>`};
 /* ================= COPPAS ================= */
 R.coppas=()=>{const hechos=COPPASOS.filter(x=>fichaLlena(x[10])).length;
  return hdr('COPPAS')+`<div class="banner">${scene(1010,320,'people')}<div class="bt"><div class="eyebrow">Comité Parroquial de Pastoral Social</div><h1>Servir juntos</h1></div></div>
@@ -1337,7 +1435,7 @@ R.copcuidado=()=>hdr('Cuidado y límites')+`<div class="pad fade" style="padding
 const NAV=[['inicio','home','Inicio'],['dsi','book','DSI'],['coppas','people','COPPAS'],['orar','dove','Orar'],['mas','more','Más']];
 function tabOf(v){if(v==='inicio')return v;if(v==='buscar')return '';
  if(/^(cop|reu-c)/.test(v))return 'coppas';
- if(/^(buzon|msg-)/.test(v))return 'mas';
+ if(/^(buzon|msg-|redactar)/.test(v))return 'mas';
  if(/^(agui|tiempo|orar|santo|oracion|orsit|lectio|rosario|ros-|viacrucis|vialucis|coronilla|examen|anolit|novena|nov-|adviento|adv-|adoracion|esquemas)/.test(v))return 'orar';
  if(/^(dsi|avance|temas|cap-|f-|sesion-|reu-s|quiz-|tarjetas|repaso|preguntar|historia|era-|documentos|novedades|metodo|glosario|frases|testigos)/.test(v))return 'dsi';
  return 'mas'}
@@ -1357,15 +1455,13 @@ function render(){const v=view();if(REDIR[v]){location.replace('#'+REDIR[v]);ret
  const nt=$('#note');if(nt)nt.addEventListener('input',()=>{S.notes[v]=nt.value;save()});
  document.querySelectorAll('[data-nota]').forEach(x=>x.addEventListener('input',()=>{S.notes=S.notes||{};x.value?S.notes[x.dataset.nota]=x.value:delete S.notes[x.dataset.nota];save()}));
  document.querySelectorAll('[data-fich]').forEach(x=>x.addEventListener('input',()=>{const[a,b]=x.dataset.fich.split('-');S.fich=S.fich||{};S.fich[a]=S.fich[a]||{};x.value?S.fich[a][b]=x.value:delete S.fich[a][b];save()}));
- const av=$('#avtog');if(av)av.addEventListener('change',()=>{
-  if(av.checked&&typeof Notification!=='undefined'&&Notification.permission==='default'){
-   Notification.requestPermission().then(p=>{S.msgAviso=(p==='granted');save();render()});return}
-  S.msgAviso=av.checked;save()});
+ const av=$('#avtog');if(av)av.addEventListener('change',async()=>{if(av.checked){const ok=await pedirAvisos();S.msgAviso=ok;if(!ok)aviso('El teléfono no dejó mostrar avisos. Actívalos en los ajustes de la app.')}else S.msgAviso=false;save();render()});
+ document.querySelectorAll('[data-borr]').forEach(x=>x.addEventListener(x.type==='checkbox'?'change':'input',()=>{S.borr={...BORR0,...(S.borr||{})};S.borr[x.dataset.borr]=x.type==='checkbox'?x.checked:x.value;save();const pv=$('#redprev');if(pv)pv.innerHTML=redPrev()}));
  const di=$('#dq');if(di)di.addEventListener('input',()=>{dq=di.value;$('#dres').innerHTML=dudaRes()});
  if(v==='lectio'){const L=LIT.hoy();const box=$('#lect');
   pedirLecturas(L.fecha,o=>{if(!box||view()!=='lectio')return;
    if(!o){box.innerHTML=`<span class="cdot ${L.color}"></span><div><div class="meta">No se pudieron traer las lecturas de hoy. Conéctate un momento y vuelve a entrar: quedan guardadas para después.</div></div>`;return}
-   box.innerHTML=`<span class="cdot ${L.color}"></span><div><div class="meta">Evangelio de hoy</div><div style="font:600 calc(19px*var(--fs))/1.4 var(--ui);color:var(--pine)">${esc(o.ev)}</div><div class="meta" style="margin-top:4px">1.ª lectura: ${esc(o.p)}${o.p2?' · 2.ª: '+esc(o.p2):''} · ${esc(o.s)}</div></div>`;
+   box.innerHTML=`<span class="cdot ${L.color}"></span><div><div class="meta">Evangelio de hoy</div><div style="font:600 calc(19px*var(--fs))/1.4 var(--ui);color:var(--pinet)">${esc(o.ev)}</div><div class="meta" style="margin-top:4px">1.ª lectura: ${esc(o.p)}${o.p2?' · 2.ª: '+esc(o.p2):''} · ${esc(o.s)}</div></div>`;
   });
  }
 }
@@ -1378,6 +1474,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a,[data-g
  if(b.dataset.orac!==undefined){const o=ORAC[+b.dataset.orac];compartir(o[0],o[0]+'\n\n'+o[2]);return}
  if(b.dataset.orsit!==undefined){const o=ORSIT[+b.dataset.orsit];compartir(o[0],o[0]+'\n\n'+o[2]);return}
  if(b.id==='msgcop'){const m=msgs().find(x=>x.id===b.dataset.id);if(m)compartir(m.titulo,m.titulo+((m.cuando||m.lugar)?'\n'+[m.cuando,m.lugar].filter(Boolean).join(' · '):'')+'\n\n'+(m.texto||'')+'\n\n'+FIRMA);return}
+ if(b.id==='bleido'){msgs().forEach(m=>{S.msgRead=S.msgRead||{};S.msgRead[m.id]=1});save();render();return}
+ if(b.id==='bvermuestra'){const L=msgs().slice().sort((x,y)=>(y.fecha||'').localeCompare(x.fecha||''));muestraAviso(L.length?[L[0]]:[{tipo:'encuentro',titulo:'Segundo encuentro de jóvenes líderes',texto:'Los esperamos con su Biblia y muchas ganas de servir.',evento:hoyIso(),hora:'15:00',lugar:'Casa de la Pastoral Social'}]);return}
+ if(b.dataset.bf!=null){bfil=b.dataset.bf;render();return}
+ if(b.dataset.btipo){S.borr={...BORR0,...(S.borr||{}),tipo:b.dataset.btipo};save();render();return}
+ if(b.id==='redcop'){const m=borrador();if(!m.titulo||!m.texto){aviso('Falta el título o el texto del mensaje');return}copiar(JSON.stringify(m,null,1)+',');return}
+ if(b.id==='redbor'){S.borr={...BORR0};save();render();return}
  if(b.id==='buzref'){b.textContent='Buscando…';traerMensajes(n=>{b.textContent=n?('Llegaron '+n):'No hay nada nuevo';setTimeout(()=>{if(view()==='buzon')render()},900)});return}
  if(b.dataset.leer!==undefined){vozLee(b.dataset.leer);return}
  if(b.dataset.vz){({p:vozPausa,x:vozPara,v:vozVel,o:vozOtra})[b.dataset.vz]();return}
@@ -1391,6 +1493,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a,[data-g
  if(b.dataset.dedit){DEDIT=true;render();setTimeout(()=>{const t=$('#dtx');t&&t.focus()},60);return}
  if(b.dataset.recor){RECOR=true;render();return}
  if(b.dataset.ics){bajarIcs();return}
+ if(b.dataset.tema){S.tema=b.dataset.tema;save();aplicaTema();render();return}
+ if(b.dataset.recon){recActivar();return}
+ if(b.dataset.recoff){recQuitar();return}
+ if(b.dataset.gcal){recGcal();return}
  if(b.dataset.fin){const am=view().match(/^adv-(\d+)$/);if(am){S.adv=S.adv||{};S.adv[am[1]]=1;save()}marcarDia();render();return}
  if(b.dataset.sqx){S.sq=[];save();const r=$('#res');if(r)r.innerHTML=results();return}
  if(b.dataset.back){const d=b.dataset.dest;if(d)go(d);else irAtras();return}

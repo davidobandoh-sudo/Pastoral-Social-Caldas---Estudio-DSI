@@ -37,3 +37,7 @@ self.addEventListener("fetch",e=>{
     return fetch(req).then(r=>{if(r&&r.ok)c.put(req,r.clone());return r}).catch(()=>guardada());
   })));
 });
+
+/* Al tocar un aviso del buzón se abre la app en ese mensaje */
+self.addEventListener("notificationclick",e=>{e.notification.close();const go=(e.notification.data&&e.notification.data.go)||"buzon";
+ e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(L=>{for(const c of L){if("focus" in c){c.navigate?c.navigate("./#"+go):0;return c.focus()}}return clients.openWindow("./#"+go)}))});
