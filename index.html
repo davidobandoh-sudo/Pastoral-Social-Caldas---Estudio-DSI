@@ -3504,27 +3504,46 @@ function ritual(pal){preTarjeta(pal[0],pal[1],pal[3]?'Evangelio de hoy':'Palabra
 /* ——— Tarjeta en imagen para compartir (estados de WhatsApp, Instagram) ——— */
 async function pintaTarjeta(texto,autor,etq){
  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
- try{await Promise.all(['400 60px "DM Serif Display"','italic 400 54px "Source Serif 4"','600 32px "Source Sans 3"','400 30px "Source Sans 3"'].map(f=>document.fonts.load(f)))}catch(e){}
+ const largo=String(texto).length>150,SER='"DM Serif Display",Georgia,serif',RD='"Source Serif 4",Georgia,serif',UI='"Source Sans 3",sans-serif';
+ try{await Promise.all(['400 80px "DM Serif Display"','italic 400 54px "Source Serif 4"','600 32px "Source Sans 3"','400 30px "Source Sans 3"'].map(f=>document.fonts.load(f)))}catch(e){}
  const n=new Date(),fr=banda(n.getHours()+n.getMinutes()/60),carga=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src;setTimeout(()=>r(null),4000)});
  const [img,logo]=await Promise.all([carga('img/pa-'+fr+'.webp'),carga('icon-512.png')]);
- /* Fondo: verde profundo arriba, paisaje nítido abajo (a su tamaño natural, sin estirarlo) */
- let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0c2a22');g.addColorStop(.6,'#143f33');g.addColorStop(1,'#0c2a22');x.fillStyle=g;x.fillRect(0,0,W,H);
- const LH=Math.round(W*768/1366),LY=H-LH;
- if(img){x.drawImage(img,0,LY,W,LH);g=x.createLinearGradient(0,LY-2,0,LY+LH*.42);g.addColorStop(0,'#143f33');g.addColorStop(1,'rgba(20,63,51,0)');x.fillStyle=g;x.fillRect(0,LY-2,W,LH*.42+2);
-  g=x.createLinearGradient(0,H-200,0,H);g.addColorStop(0,'rgba(8,22,18,0)');g.addColorStop(1,'rgba(8,22,18,.85)');x.fillStyle=g;x.fillRect(0,H-200,W,200)}
- const rg=x.createRadialGradient(W*.25,120,10,W*.25,120,700);rg.addColorStop(0,'rgba(233,199,123,.16)');rg.addColorStop(1,'rgba(233,199,123,0)');x.fillStyle=rg;x.fillRect(0,0,W,LY);
- const M=100,TW=W-2*M;x.textBaseline='alphabetic';
- x.fillStyle='#e9c77b';x.font='600 30px "Source Sans 3",sans-serif';if('letterSpacing' in x)x.letterSpacing='5px';x.fillText(String(etq||'').toUpperCase(),M,156);if('letterSpacing' in x)x.letterSpacing='0px';
- x.fillRect(M,184,70,4);
- const lineas=(t,f)=>{x.font=f;const L=[];let l='';for(const w of String(t).split(/\s+/)){const p=l?l+' '+w:w;if(x.measureText(p).width>TW&&l){L.push(l);l=w}else l=p}if(l)L.push(l);return L};
- const disp=LY-250-(autor?90:20);let fs=70,L,lh;for(;fs>=34;fs-=2){L=lineas('«'+texto+'»',`italic 400 ${fs}px "Source Serif 4",Georgia,serif`);lh=Math.round(fs*1.34);if(L.length*lh<=disp)break}
- x.fillStyle='#fffaf0';x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=12;let y=262+fs*.2;for(const l of L){x.fillText(l,M,y);y+=lh}x.shadowBlur=0;
- if(autor){x.fillStyle='#f3e3bd';const A=lineas('— '+autor,'600 36px "Source Sans 3",sans-serif');y+=20;for(const a of A.slice(0,2)){x.fillText(a,M,y);y+=48}}
- /* Firma: logo de la Pastoral Social */
- const LS=92,LX=M,LYY=H-LS-46;
- if(logo){x.save();x.beginPath();x.arc(LX+LS/2,LYY+LS/2,LS/2,0,Math.PI*2);x.closePath();x.clip();x.drawImage(logo,LX-LS*.08,LYY-LS*.08,LS*1.16,LS*1.16);x.restore();x.strokeStyle='rgba(243,227,189,.7)';x.lineWidth=2;x.beginPath();x.arc(LX+LS/2,LYY+LS/2,LS/2,0,Math.PI*2);x.stroke()}
- x.fillStyle='#fffaf0';x.font='400 44px "DM Serif Display",Georgia,serif';x.fillText('Pastoral Social',LX+LS+24,LYY+44);
- x.fillStyle='#e9c77b';x.font='400 29px "Source Sans 3",sans-serif';x.fillText('Diócesis de Caldas · Antioquia',LX+LS+24,LYY+84);
+ const ls=v=>{if('letterSpacing' in x)x.letterSpacing=v};
+ /* 1. Fondo: el cielo del paisaje se prolonga hacia arriba y se oscurece para que el texto respire */
+ const LH=Math.round(W*768/1366),LY=H-LH;let top='#173d33';
+ if(img){const t=document.createElement('canvas');t.width=32;t.height=4;const tx=t.getContext('2d');tx.drawImage(img,0,0,img.width,8,0,0,32,4);const d=tx.getImageData(0,0,32,4).data;let r=0,g2=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g2+=d[i+1];b+=d[i+2]}const k=d.length/4;top=`rgb(${r/k|0},${g2/k|0},${b/k|0})`}
+ let g=x.createLinearGradient(0,0,0,LY+4);g.addColorStop(0,'#0a211b');g.addColorStop(.55,'#0f2e26');g.addColorStop(1,top);x.fillStyle=g;x.fillRect(0,0,W,LY+4);
+ if(img){x.drawImage(img,0,LY,W,LH);const fd=x.createLinearGradient(0,LY-1,0,LY+LH*.38);fd.addColorStop(0,top);fd.addColorStop(1,top.replace('rgb(','rgba(').replace(')',',0)'));x.fillStyle=fd;x.fillRect(0,LY-1,W,LH*.38+1)}
+ g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(8,24,19,.86)');g.addColorStop(.5,'rgba(8,24,19,.62)');g.addColorStop(.68,'rgba(8,24,19,.18)');g.addColorStop(.84,'rgba(8,24,19,.12)');g.addColorStop(1,'rgba(6,18,14,.9)');x.fillStyle=g;x.fillRect(0,0,W,H);
+ const rg=x.createRadialGradient(W/2,330,20,W/2,330,620);rg.addColorStop(0,'rgba(240,206,130,.16)');rg.addColorStop(1,'rgba(240,206,130,0)');x.fillStyle=rg;x.fillRect(0,0,W,H);
+ /* 2. Marco de estampa: filete dorado doble con esquinas */
+ const F=38,R=26;const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
+ x.strokeStyle='rgba(233,199,123,.55)';x.lineWidth=2;rr(F,F,W-2*F,H-2*F,R);x.stroke();x.strokeStyle='rgba(233,199,123,.22)';x.lineWidth=1.5;rr(F+12,F+12,W-2*F-24,H-2*F-24,R-8);x.stroke();
+ /* 3. Encabezado: cruz y etiqueta entre filetes */
+ const cx=W/2;x.fillStyle='#e9c77b';x.fillRect(cx-3,104,6,40);x.fillRect(cx-14,115,28,6);
+ x.font='600 27px '+UI;ls('7px');x.textAlign='center';x.textBaseline='alphabetic';const E=String(etq||'').toUpperCase();x.fillText(E,cx+3.5,196);const ew=x.measureText(E).width;ls('0px');
+ x.strokeStyle='rgba(233,199,123,.6)';x.lineWidth=2;[[-1],[1]].forEach(([s])=>{x.beginPath();x.moveTo(cx+s*(ew/2+26),187);x.lineTo(cx+s*(ew/2+96),187);x.stroke()});
+ /* 4. El texto: centrado, con líneas equilibradas */
+ const TW=W-2*130,parte=(t,f,w)=>{x.font=f;const L=[];let l='';for(const p of String(t).split(/\s+/)){const q=l?l+' '+p:p;if(x.measureText(q).width>w&&l){L.push(l);l=p}else l=q}if(l)L.push(l);return L};
+ const zonaT=330,zonaB=LY+90-(autor?120:40);let fs=largo?58:84,L,lh,f;
+ for(;fs>=36;fs-=2){f=largo?`italic 400 ${fs}px ${RD}`:`400 ${fs}px ${SER}`;L=parte(texto,f,TW);lh=Math.round(fs*(largo?1.42:1.22));if(L.length*lh<=zonaB-zonaT)break}
+ let w=TW;for(let k=0;k<30;k++){const L2=parte(texto,f,w-12);if(L2.length>L.length||w<TW*.55)break;w-=12;L=L2}
+ const alto=L.length*lh,y0=zonaT+Math.max(0,(zonaB-zonaT-alto)/2)*.8;
+ x.font=`400 150px ${SER}`;x.fillStyle='rgba(233,199,123,.42)';x.fillText('“',cx,y0+fs*.2+22);
+ x.font=f;x.fillStyle='#fffaf0';x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=18;let y=y0+fs*.95;for(const l of L){x.fillText(l,cx,y);y+=lh}x.shadowBlur=0;
+ /* 5. La cita o el autor, en una cinta dorada */
+ if(autor){const[a1,a2]=String(autor).split(/\s·\s/);x.font='600 30px '+UI;ls('2px');const t1=a1.toUpperCase(),w1=x.measureText(t1).width;ls('0px');
+  const py=y-lh+fs*.55+34;x.fillStyle='rgba(233,199,123,.14)';x.strokeStyle='rgba(233,199,123,.7)';x.lineWidth=2;rr(cx-w1/2-30,py,w1+60,56,28);x.fill();x.stroke();
+  x.fillStyle='#f3dca4';ls('2px');x.fillText(t1,cx+1,py+38);ls('0px');
+  if(a2){x.font=`italic 400 30px ${RD}`;x.fillStyle='#e8dcc0';x.fillText(a2,cx,py+100)}}
+ /* 6. Pie: logo, nombre y la fecha con el color del tiempo litúrgico */
+ const LS=84,fy=H-F-40-LS;x.textAlign='left';
+ if(logo){x.save();x.beginPath();x.arc(F+52+LS/2,fy+LS/2,LS/2,0,Math.PI*2);x.closePath();x.clip();x.drawImage(logo,F+52-LS*.08,fy-LS*.08,LS*1.16,LS*1.16);x.restore();x.strokeStyle='rgba(243,227,189,.75)';x.lineWidth=2;x.beginPath();x.arc(F+52+LS/2,fy+LS/2,LS/2,0,Math.PI*2);x.stroke()}
+ const tx0=F+52+LS+22;x.fillStyle='#fffaf0';x.font='400 40px '+SER;x.fillText('Pastoral Social',tx0,fy+40);x.fillStyle='#e9c77b';x.font='400 26px '+UI;x.fillText('Cáritas Diocesana de Caldas',tx0,fy+74);
+ let col='#e9c77b';try{const C={morado:'#9b6fc4',verde:'#6fbf8c',blanco:'#f4ecd6',rojo:'#e0605a',rosado:'#e79ab8'};col=C[LIT.hoy().color]||col}catch(e){}
+ const fe=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][n.getDay()]+' '+n.getDate()+' de '+MES[n.getMonth()];
+ x.textAlign='right';x.font='600 25px '+UI;x.fillStyle='#f3e3bd';const fw=x.measureText(fe).width,rx=W-F-52;x.fillText(fe,rx,fy+50);x.fillStyle=col;x.beginPath();x.arc(rx-fw-16,fy+41,7,0,Math.PI*2);x.fill();
+ x.textAlign='left';
  const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)throw 0;
  return new File([blob],'pastoral-social-caldas.png',{type:'image/png'})}
 /* Compartir la imagen al instante: se prepara antes y se comparte en el mismo toque */
@@ -3637,7 +3656,7 @@ R.inicio=()=>{setTimeout(verHito,900);const L=LIT.hoy(),pal=palabraHoy(),lec=lec
  </div></div>
  ${nueva?'':`<div class="sec"><div class="row"><h3>Pendiente</h3><button class="lnk" data-go="avance">Mi camino · ${T.gen} %</button></div>${P.length?`<div class="stack">${P.map(liCard).join('')}</div>`:'<div class="card sem ok"><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">No tienes nada a medias. Buen momento para leer algo nuevo o para orar con calma.</div></div>'}</div>`}
  ${sello()}</div>`};
-const VER='4.15';const VERV='1.0';
+const VER='4.19';const VERV='1.0';
 function fichaLlena(n){const f=COPFICHAS[+n-1];if(!f)return false;const v=(S.fich&&S.fich[f[0]])||{};return Object.keys(v).length>0}
 function stats(){
  const totF=FL.length, leidas=FL.filter(f=>S.read[`f-${f.c}-${f.i}`]).length;
@@ -4340,6 +4359,10 @@ function notificar(L,prueba){const[t,b]=avisoTexto(L),go=L.length===1&&!prueba?'
  if(navigator.serviceWorker&&navigator.serviceWorker.controller){navigator.serviceWorker.ready.then(r=>r.showNotification(t,o)).catch(()=>{});return true}
  try{const n=new Notification(t,o);n.onclick=()=>{window.focus();go&&(location.hash=go)};return true}catch(e){return false}}
 function avisar(L){if(S.msgAviso&&L.length)notificar(L)}
+/* En Android, un revisor en segundo plano mira el buzón cada ~15 min aunque la app esté cerrada */
+const BR=()=>{try{return NATIVO()&&Capacitor.Plugins.BackgroundRunner}catch(e){return null}};
+function brSync(ids){const br=BR();if(!br)return;const d={};if(ids)d.ids=ids;d.on=!!S.msgAviso;br.dispatchEvent({label:'com.estudiodsi.app.buzon',event:'sincronizar',details:d}).catch(()=>{})}
+(()=>{const br=BR();if(br)try{br.addListener('backgroundRunnerNotificationReceived',e=>{const g=e&&(e.extra&&e.extra.go||e.notification&&e.notification.extra&&e.notification.extra.go);location.hash=g||'buzon'})}catch(e){}})();
 (()=>{const ln=LN();if(ln)try{ln.addListener('localNotificationActionPerformed',e=>{const g=e&&e.notification&&e.notification.extra&&e.notification.extra.go;if(g)location.hash=g})}catch(e){}})();
 async function pedirAvisos(){const ln=LN();
  if(ln){try{let p=await ln.checkPermissions();if(p.display!=='granted')p=await ln.requestPermissions();return p.display==='granted'}catch(e){return false}}
@@ -4353,7 +4376,7 @@ function traerMensajes(cb){
   const antes=new Set(msgs().map(m=>m.id)),primera=!localStorage.getItem('buzon');
   localStorage.setItem('buzon',JSON.stringify(j));S.buzRev=Date.now();save();
   const N=j.mensajes.filter(m=>!antes.has(m.id)&&!(S.msgRead&&S.msgRead[m.id]));
-  if(N.length&&!primera)avisar(N);
+  if(BR())brSync(j.mensajes.map(m=>m.id));else if(N.length&&!primera)avisar(N);
   cb&&cb(N.length);
  }).catch(()=>cb&&cb(0));
 }
@@ -4387,7 +4410,7 @@ R.buzon=()=>{const r=S.msgRead||{},T=msgs(),L=T.slice().sort((a,b)=>(!!b.fijado-
  return hdr('Buzón')+`<div class="pad fade" style="padding-top:14px">
  <div class="bhead"><div><div class="eyebrow">Pastoral Social · Línea de Jóvenes</div><h2>${nl?nl===1?'Tienes un mensaje nuevo':'Tienes '+nl+' mensajes nuevos':'Estás al día'}</h2><div class="bsub"><span class="meta">${L.length?L.length+(L.length===1?' mensaje':' mensajes')+' en total':'Aquí llegan los avisos de la Diócesis'}</span>${nl?'<button class="lnk" id="bleido">Marcar todo como leído</button>':''}</div></div></div>
  ${ev?`<button class="card bevt" data-go="msg-${esc(ev.id)}"><span class="bcal"><b>${isoD(ev.evento).getDate()}</b><i>${MES[isoD(ev.evento).getMonth()].slice(0,3)}</i></span><span><span class="tag">Próximo encuentro · ${esc(faltan(ev))}</span><h4>${esc(ev.titulo)}</h4><span class="meta">${esc(cuandoTxt(ev))}${ev.lugar?' · '+esc(ev.lugar):''}</span></span></button>`:''}
- <div class="card bavis"><div class="bav-r"><span class="bav-ic ${est}">${emb('alert')}</span><span><b>Avisos en el teléfono</b><span class="meta">${est==='on'?'Activados: te avisamos cuando llegue algo.':est==='bloq'?'Bloqueados en los ajustes del teléfono para esta app.':est==='no'?'Este navegador no muestra avisos. Instala la app para recibirlos.':'Desactivados. Actívalos para no perderte un encuentro.'}</span></span>
+ <div class="card bavis"><div class="bav-r"><span class="bav-ic ${est}">${emb('alert')}</span><span><b>Avisos en el teléfono</b><span class="meta">${est==='on'?(BR()?'Activados: llegan aunque la app esté cerrada, a veces con unos minutos de espera.':'Activados: te avisamos cuando llegue algo.'):est==='bloq'?'Bloqueados en los ajustes del teléfono para esta app.':est==='no'?'Este navegador no muestra avisos. Instala la app para recibirlos.':'Desactivados. Actívalos para no perderte un encuentro.'}</span></span>
  ${est==='no'||est==='bloq'?'':`<label class="swt"><input type="checkbox" id="avtog" ${est==='on'?'checked':''} aria-label="Avisarme cuando llegue un mensaje"><i></i></label>`}</div></div>
  ${tipos.length>1?`<div class="chips" style="margin-top:14px"><button class="chip ${bfil?'':'sel'}" data-bf="">Todos</button>${tipos.map(k=>`<button class="chip ${bfil===k?'sel':''}" data-bf="${k}">${esc((TIPO[k]||TIPO.aviso)[0])}</button>`).join('')}</div>`:''}
  ${L.length?`${nue.length?`<div class="sec" style="margin-top:16px"><h3 class="bgr">Nuevos</h3><div class="stack">${nue.map(item).join('')}</div></div>`:''}
@@ -4526,7 +4549,7 @@ function render(){const v=view();if(REDIR[v]){location.replace('#'+REDIR[v]);ret
  const nt=$('#note');if(nt)nt.addEventListener('input',()=>{S.notes[v]=nt.value;save()});
  document.querySelectorAll('[data-nota]').forEach(x=>x.addEventListener('input',()=>{S.notes=S.notes||{};x.value?S.notes[x.dataset.nota]=x.value:delete S.notes[x.dataset.nota];save()}));
  document.querySelectorAll('[data-fich]').forEach(x=>x.addEventListener('input',()=>{const[a,b]=x.dataset.fich.split('-');S.fich=S.fich||{};S.fich[a]=S.fich[a]||{};x.value?S.fich[a][b]=x.value:delete S.fich[a][b];save()}));
- const av=$('#avtog');if(av)av.addEventListener('change',async()=>{if(av.checked){const ok=await pedirAvisos();S.msgAviso=ok;if(!ok)aviso('El teléfono no dejó mostrar avisos. Actívalos en los ajustes de la app.')}else S.msgAviso=false;save();render()});
+ const av=$('#avtog');if(av)av.addEventListener('change',async()=>{if(av.checked){const ok=await pedirAvisos();S.msgAviso=ok;if(!ok)aviso('El teléfono no dejó mostrar avisos. Actívalos en los ajustes de la app.')}else S.msgAviso=false;save();brSync();render()});
  document.querySelectorAll('[data-borr]').forEach(x=>x.addEventListener(x.type==='checkbox'?'change':'input',()=>{S.borr={...BORR0,...(S.borr||{})};S.borr[x.dataset.borr]=x.type==='checkbox'?x.checked:x.value;save();const pv=$('#redprev');if(pv)pv.innerHTML=redPrev()}));
  const di=$('#dq');if(di)di.addEventListener('input',()=>{dq=di.value;$('#dres').innerHTML=dudaRes()});
  if(v==='lectio'){const L=LIT.hoy();const box=$('#lect');
