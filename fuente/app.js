@@ -625,7 +625,7 @@ R.inicio=()=>{setTimeout(verHito,900);const L=LIT.hoy(),pal=palabraHoy(),lec=lec
   !sig&&!primeros?liCard(['copquees','people','Armar o animar un comité','Qué es un COPPAS y su ruta en ocho pasos']):''].filter(Boolean).map(h=>`<div class="hcell" role="listitem">${h}</div>`).join('')})()}</div></div>
  ${nueva?'':`<div class="sec"><div class="row"><h3>Pendiente</h3><button class="lnk" data-go="avance">Mi camino · ${T.gen} %</button></div>${P.length?`<div class="stack">${P.map(liCard).join('')}</div>`:'<div class="card sem ok"><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">No tienes nada a medias. Buen momento para leer algo nuevo o para orar con calma.</div></div>'}</div>`}
  ${sello()}</div>`};
-const VER='4.23';const VERV='1.0';
+const VER='4.24';const VERV='1.0';
 function fichaLlena(n){const f=COPFICHAS[+n-1];if(!f)return false;const v=(S.fich&&S.fich[f[0]])||{};return Object.keys(v).length>0}
 function stats(){
  const totF=FL.length, leidas=FL.filter(f=>S.read[`f-${f.c}-${f.i}`]).length;
@@ -1449,9 +1449,8 @@ function fespVista(id){const e=FESP.find(x=>x[0]===id);if(!e)return R.fechas();c
  <div class="btns" style="margin-top:12px"><button class="btn" id="fcomp">Compartir la imagen</button></div>
  <div class="card" style="margin-top:14px"><label class="rf" style="margin:0"><span>El mensaje de la imagen</span><textarea id="ftxt" rows="5" maxlength="320">${esc(t)}</textarea></label>
  <div class="frow"><span class="meta">Puedes cambiarlo a tu manera.</span>${propio?'<button class="lnk" id="forig">Volver al original</button>':''}</div></div>
- ${e[5]?`<p class="meta" style="margin-top:10px">Para leer y orar: ${esc(e[5])}.</p>`:''}
  <div class="btns" style="margin-top:14px"><button class="btn alt" data-go="fechas">Ver todas las fechas</button></div>${sello()}</div>`}
-async function fespPrev(e){const box=$('#fprev');if(!box)return;try{const f=await tarjetaFile(fespTexto(e),e[5],e[1],e[3],fespProx(e));if(!$('#fprev'))return;const u=URL.createObjectURL(f);box.innerHTML=`<img src="${u}" alt="Imagen para compartir: ${esc(e[1])}">`}catch(x){box.innerHTML='<div class="fcarg">No se pudo preparar la imagen.</div>'}}
+async function fespPrev(e){const box=$('#fprev');if(!box)return;try{const f=await tarjetaFile(fespTexto(e),'',e[1],e[3],fespProx(e));if(!$('#fprev'))return;const u=URL.createObjectURL(f);box.innerHTML=`<img src="${u}" alt="Imagen para compartir: ${esc(e[1])}">`}catch(x){box.innerHTML='<div class="fcarg">No se pudo preparar la imagen.</div>'}}
 const FBG={velas:'linear-gradient(160deg,#0b1430,#3a2a3a)',marian:'linear-gradient(160deg,#0b1d3a,#4a79b0)',fuegos:'linear-gradient(160deg,#050a1a,#1e2a52)',estrella:'linear-gradient(160deg,#070d22,#2f2f6a)',flores:'linear-gradient(160deg,#3a1a32,#9a4f6e)',corazon:'linear-gradient(160deg,#3a0f18,#9a3a3e)',sagrado:'linear-gradient(160deg,#2a0c12,#8a2f2c)',paloma:'linear-gradient(160deg,#123a55,#78b6d6)'};
 const FEMB={velas:'vela',marian:'star',fuegos:'sun',estrella:'star',flores:'leaf',corazon:'heart',sagrado:'heart',paloma:'dove',paisaje:'church'};
 /* El arte de cada fecha, sin texto, para miniaturas y portadas */
@@ -1600,7 +1599,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a,[data-g
  if(b.dataset.dedit){DEDIT=true;render();setTimeout(()=>{const t=$('#dtx');t&&t.focus()},60);return}
  if(b.dataset.recor){RECOR=true;render();return}
  if(b.dataset.ics){bajarIcs();return}
- if(b.id==='fcomp'){const id=view().slice(6),e=FESP.find(x=>x[0]===id);if(e)tarjeta(fespTexto(e),e[5],e[1],e[3],fespProx(e));return}
+ if(b.id==='fcomp'){const id=view().slice(6),e=FESP.find(x=>x[0]===id);if(e)tarjeta(fespTexto(e),'',e[1],e[3],fespProx(e));return}
  if(b.id==='forig'){const id=view().slice(6);if(S.fespTxt)delete S.fespTxt[id];save();render();return}
  if(b.dataset.tema){S.tema=b.dataset.tema;save();aplicaTema();render();return}
  if(b.dataset.recon){recActivar();return}
