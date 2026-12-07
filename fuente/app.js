@@ -603,28 +603,29 @@ function pendientes(sig){const P=[],nl=msgNoLeidos();
  if(rep)P.push(['tarjetas','cards',rep===1?'Una tarjeta para repasar hoy':rep+' tarjetas para repasar hoy','De las que ya has visto alguna vez.']);
  return P.slice(0,3)}
 R.inicio=()=>{setTimeout(verHito,900);const L=LIT.hoy(),pal=palabraHoy(),lec=lecturasCache()[L.fecha]||null,T=stats();
- const nueva=!S.last&&!Object.keys(S.read).length&&!COPPASOS.some(x=>fichaLlena(x[10]));
+ if(!S.ini){S.ini=Date.now();save()}
+ const nueva=!S.last&&!Object.keys(S.read).length&&!COPPASOS.some(x=>fichaLlena(x[10])),primeros=Date.now()-S.ini<5*864e5;
  const sig=sigueDonde(),P=nueva?[]:pendientes(sig);
  return `<div class="hero"><div class="herot"><div><div class="eyebrow brandline"><img src="${LOGO_C}" alt="">Pastoral Social · Cáritas Diocesana</div><h1>Cuidar, servir y transformar</h1>${nueva?'<p>Doctrina Social, formación de los COPPAS y oración, para toda la comunidad de la Diócesis de Caldas.</p>':''}</div><button class="ic" data-go="buscar" aria-label="Buscar">${ic('find')}</button></div>
  ${scene(7,360)}</div>
  <div class="pad fade">
  ${sig?`<button class="card go sigue" data-go="${sig.go}"><span class="cemb">${emb(sig.e)}</span><span class="sgt"><span class="tag">Sigue donde ibas</span><h4>${esc(sig.t)}</h4><span class="meta">${esc(sig.m)}</span></span><i aria-hidden="true">→</i></button>`
- :`<div class="card bienv"><span class="tag">${nueva?'Bienvenida':'Por dónde seguir'}</span><h3>${nueva?'Qué bueno que estés aquí':'Elige por dónde seguir'}</h3>${nueva?'<p>Esta aplicación acompaña a quienes sirven en la Pastoral Social: para aprender, para organizar el comité y para orar. No hay un orden obligado: empieza por lo que más te sirva hoy.</p>':''}
+ :!primeros?'':`<div class="card bienv"><span class="tag">${nueva?'Bienvenida':'Por dónde seguir'}</span><h3>${nueva?'Qué bueno que estés aquí':'Elige por dónde seguir'}</h3>${nueva?'<p>Esta aplicación acompaña a quienes sirven en la Pastoral Social: para aprender, para organizar el comité y para orar. No hay un orden obligado: empieza por lo que más te sirva hoy.</p>':''}
   <div class="stack">${[['f-1-0','book','Empezar a leer','La primera ficha: '+FL[0].t],['copquees','people','Armar o animar un comité','Qué es un COPPAS y su ruta en ocho pasos'],['orar','dove','Orar hoy','El santo del día, la Palabra y las oraciones']].map(liCard).join('')}</div></div>`}
  <div class="sec"><div class="row"><h3>Hoy</h3><span class="meta hoyf">${esc(L.dia)} ${L.diaNum} de ${esc(L.mes)}</span></div><div class="stack">
   ${fespCard()}${ritual(pal)}
   ${advCard()}
   ${tiemposCards()}
   ${semana()}
-  ${horaCard()}
-  ${(()=>{const d=dueCards().length;return d?`<button class="card li" data-go="tarjetas"><span class="cemb">${emb('cards')}</span><span><h4>${d===1?'Una tarjeta para repasar':d+' tarjetas para repasar'}</h4><span class="meta">De lo que ya leíste. Vuelven espaciadas: las que dominas, cada vez más tarde.</span></span></button>`:''})()}
-  ${santoCard(false)}
-  ${datoCard()}
-  ${liCard(['lectio','book','Lectio divina de hoy',L.titulo+(lec&&lec.ev?' · '+lec.ev:'')])}
  </div></div>
+ <div class="sec"><div class="row"><h3>Para hoy</h3><span class="meta">Desliza</span></div><div class="hrail" role="list">${(()=>{const hc=horaCard(),d=dueCards().length;return [hc,
+  d?`<button class="card li" data-go="tarjetas"><span class="cemb">${emb('cards')}</span><span><h4>${d===1?'Una tarjeta para repasar':d+' tarjetas para repasar'}</h4><span class="meta">De lo que ya leíste. Vuelven espaciadas.</span></span></button>`:'',
+  santoCard(false),datoCard(),/data-go="lectio"/.test(hc)?'':liCard(['lectio','book','Lectio divina de hoy',L.titulo+(lec&&lec.ev?' · '+lec.ev:'')]),
+  !sig&&!primeros?liCard(['f-1-0','book','Leer la Doctrina Social','La primera ficha: '+FL[0].t]):'',
+  !sig&&!primeros?liCard(['copquees','people','Armar o animar un comité','Qué es un COPPAS y su ruta en ocho pasos']):''].filter(Boolean).map(h=>`<div class="hcell" role="listitem">${h}</div>`).join('')})()}</div></div>
  ${nueva?'':`<div class="sec"><div class="row"><h3>Pendiente</h3><button class="lnk" data-go="avance">Mi camino · ${T.gen} %</button></div>${P.length?`<div class="stack">${P.map(liCard).join('')}</div>`:'<div class="card sem ok"><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">No tienes nada a medias. Buen momento para leer algo nuevo o para orar con calma.</div></div>'}</div>`}
  ${sello()}</div>`};
-const VER='4.21';const VERV='1.0';
+const VER='4.22';const VERV='1.0';
 function fichaLlena(n){const f=COPFICHAS[+n-1];if(!f)return false;const v=(S.fich&&S.fich[f[0]])||{};return Object.keys(v).length>0}
 function stats(){
  const totF=FL.length, leidas=FL.filter(f=>S.read[`f-${f.c}-${f.i}`]).length;

@@ -825,3 +825,16 @@ button.card:active,a.card:active{transform:scale(.985);box-shadow:none}
 .fth img{object-position:50% 70%}
 .card.fhoy{isolation:isolate;padding:18px 16px}.card.fhoy img.fhart{z-index:-2}.card.fhoy::before{z-index:-1}.card.fhoy .fhi{display:none}
 .card.fhoy h4{font:400 calc(25px*var(--fs))/1.15 var(--disp);margin:4px 0 4px}.card.fhoy .meta{max-width:24ch}
+/* Inicio: lo de hoy arriba; lo demás en una fila que se desliza */
+.hrail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hrail::-webkit-scrollbar{display:none}
+.hcell{flex:0 0 82%;max-width:360px;scroll-snap-align:start;scroll-margin-left:16px;display:flex}
+.hcell>.card{width:100%;margin:0}
+.hcell .card.dato p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.hcell .card.santo{height:100%}
+/* Tarjetas con título y descripción bien repartidos */
+.card.go>span:last-child,.card.li>span:last-child{display:block;flex:1;min-width:0}
+.card.go h4,.card.li h4{margin:0 0 3px}
+.hcell{height:158px}.hcell>.card{height:100%;overflow:hidden}.hcell .card.li,.hcell .card.go{align-items:center}
+.hcell .card.dato p{-webkit-line-clamp:2;margin:4px 0 0}.hcell .card.dato h4{margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hcell .card.santo .sb{padding:12px 12px 12px 0;display:flex;flex-direction:column;justify-content:center}.hcell .card.santo h3{font-size:22px}
