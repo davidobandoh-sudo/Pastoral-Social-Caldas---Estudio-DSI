@@ -474,15 +474,15 @@ async function pintaTarjeta(texto,autor,etq,tema,fd){
  const largo=String(texto).length>150,SER='"DM Serif Display",Georgia,serif',RD='"Source Serif 4",Georgia,serif',UI='"Source Sans 3",sans-serif';
  try{await Promise.all(['italic 600 80px "Cormorant Garamond"','400 80px "DM Serif Display"','italic 400 54px "Source Serif 4"','600 32px "Source Sans 3"','400 30px "Source Sans 3"'].map(f=>document.fonts.load(f)))}catch(e){}
  const n=new Date(),fr=banda(n.getHours()+n.getMinutes()/60),carga=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src;setTimeout(()=>r(null),4000)});
- const PINT=/^pint:/.test(tema||''),FIG=PINT&&/:fig$/.test(tema),MOT=PINT?null:TMOT[tema],fuente=PINT?'img/f-'+tema.split(':')[1]+'.webp':MOT?null:(tema&&IMGT[tema]?'img/t-'+tema+'.webp':'img/pa-'+fr+'.webp');
+ const PINT=/^pint:/.test(tema||''),FIG=PINT&&/:fig/.test(tema),FR=FIG?(+String(tema).split(':')[3]||0):0,MOT=PINT?null:TMOT[tema],fuente=PINT?'img/f-'+tema.split(':')[1]+'.webp':MOT?null:(tema&&IMGT[tema]?'img/t-'+tema+'.webp':'img/pa-'+fr+'.webp');
  const [img,logo]=await Promise.all([fuente?carga(fuente):Promise.resolve(null),carga('icon-512.png')]);
  const ls=v=>{if('letterSpacing' in x)x.letterSpacing=v};
  /* 1. Fondo: el cielo del paisaje se prolonga hacia arriba y se oscurece para que el texto respire */
  const LH=Math.round(W*768/1366),LY=H-LH;let top='#173d33';
  if(img){const t=document.createElement('canvas');t.width=32;t.height=4;const tx=t.getContext('2d');tx.drawImage(img,0,0,img.width,8,0,0,32,4);const d=tx.getImageData(0,0,32,4).data;let r=0,g2=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g2+=d[i+1];b+=d[i+2]}const k=d.length/4;top=`rgb(${r/k|0},${g2/k|0},${b/k|0})`}
  let g;if(FIG&&img){const bs=Math.max(W/img.width,H/img.height)*1.15;x.filter='blur(26px)';x.drawImage(img,(W-img.width*bs)/2,-H*.05,img.width*bs,img.height*bs);x.filter='none';x.fillStyle='rgba(40,28,10,.18)';x.fillRect(0,0,W,H);
-  const iw=W*.74,ih=iw*img.height/img.width,ix=(W-iw)/2,iy=H-ih+20,o=document.createElement('canvas');o.width=iw;o.height=ih;const ox=o.getContext('2d');ox.drawImage(img,0,0,iw,ih);ox.globalCompositeOperation='destination-in';
-  let m=ox.createLinearGradient(0,0,iw,0);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(.12,'#000');m.addColorStop(.88,'#000');m.addColorStop(1,'rgba(0,0,0,0)');ox.fillStyle=m;ox.fillRect(0,0,iw,ih);m=ox.createLinearGradient(0,0,0,ih);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(.2,'#000');m.addColorStop(1,'#000');ox.fillStyle=m;ox.fillRect(0,0,iw,ih);x.drawImage(o,ix,iy)}
+  const CR=.12,ih=Math.min((H+20-590)/(1-FR-CR),W*.94*img.height/img.width),iw=ih*img.width/img.height,ix=(W-iw)/2,iy=Math.min(H-ih+20+CR*ih,590-FR*ih),o=document.createElement('canvas');o.width=iw;o.height=ih;const ox=o.getContext('2d');ox.drawImage(img,0,0,iw,ih);ox.globalCompositeOperation='destination-in';
+  let m=ox.createLinearGradient(0,0,iw,0);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(.12,'#000');m.addColorStop(.88,'#000');m.addColorStop(1,'rgba(0,0,0,0)');ox.fillStyle=m;ox.fillRect(0,0,iw,ih);m=ox.createLinearGradient(0,0,0,ih);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(Math.max(.06,Math.min(.2,FR*.7)),'#000');m.addColorStop(1,'#000');ox.fillStyle=m;ox.fillRect(0,0,iw,ih);x.drawImage(o,ix,iy)}
  else if(PINT&&img){const sc=Math.max(W/img.width,H/img.height),iw=img.width*sc,ih=img.height*sc,oy=Math.round(H*.2);x.fillStyle=top;x.fillRect(0,0,W,oy+2);x.drawImage(img,(W-iw)/2,oy,iw,ih);const fd=x.createLinearGradient(0,oy,0,oy+ih*.22);fd.addColorStop(0,top);fd.addColorStop(1,top.replace('rgb(','rgba(').replace(')',',0)'));x.fillStyle=fd;x.fillRect(0,oy,W,ih*.22)}else if(MOT){g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,MOT.p[0]);g.addColorStop(.55,MOT.p[1]);g.addColorStop(1,MOT.p[2]);x.fillStyle=g;x.fillRect(0,0,W,H);MOT.d(x,W,H)}else{g=x.createLinearGradient(0,0,0,LY+4);g.addColorStop(0,'#0a211b');g.addColorStop(.55,'#0f2e26');g.addColorStop(1,top);x.fillStyle=g;x.fillRect(0,0,W,LY+4)}
  if(img&&!PINT){x.drawImage(img,0,LY,W,LH);const fd=x.createLinearGradient(0,LY-1,0,LY+LH*.38);fd.addColorStop(0,top);fd.addColorStop(1,top.replace('rgb(','rgba(').replace(')',',0)'));x.fillStyle=fd;x.fillRect(0,LY-1,W,LH*.38+1)}
  const ov=FIG?'34,22,8':PINT?'6,12,30':MOT?MOT.o:'8,24,19';g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba('+ov+','+(FIG?.62:PINT?.72:.86)+')');g.addColorStop(.5,'rgba('+ov+','+(FIG?.12:PINT?.42:.62)+')');g.addColorStop(.68,'rgba('+ov+',.12)');g.addColorStop(.84,'rgba('+ov+',.1)');g.addColorStop(1,'rgba('+ov+','+(FIG?.8:.92)+')');x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -496,7 +496,7 @@ async function pintaTarjeta(texto,autor,etq,tema,fd){
  x.strokeStyle='rgba(233,199,123,.6)';x.lineWidth=2;[[-1],[1]].forEach(([s])=>{x.beginPath();x.moveTo(cx+s*(ew/2+26),187);x.lineTo(cx+s*(ew/2+96),187);x.stroke()});
  /* 4. El texto: centrado, con líneas equilibradas */
  const TW=W-2*130,parte=(t,f,w)=>{x.font=f;const L=[];let l='';for(const p of String(t).split(/\s+/)){const q=l?l+' '+p:p;if(x.measureText(q).width>w&&l){L.push(l);l=p}else l=q}if(l)L.push(l);return L};
- const zonaT=300,zonaB=(FIG?650:PINT?760:MOT?815:LY+90)-(autor?120:40);const CG='"Cormorant Garamond",Georgia,serif';let fs=largo?72:100,L,lh,f;
+ const zonaT=300,zonaB=(FIG?600:PINT?760:MOT?815:LY+90)-(autor?120:40);const CG='"Cormorant Garamond",Georgia,serif';let fs=largo?72:100,L,lh,f;
  for(;fs>=40;fs-=2){f=`italic 600 ${fs}px ${CG}`;L=parte(texto,f,TW);lh=Math.round(fs*(largo?1.3:1.2));if(L.length*lh<=zonaB-zonaT)break}
  let w=TW;for(let k=0;k<30;k++){const L2=parte(texto,f,w-12);if(L2.length>L.length||w<TW*.55)break;w-=12;L=L2}
  const alto=L.length*lh,y0=zonaT+Math.max(0,(zonaB-zonaT-alto)/2)*.8;
@@ -628,7 +628,7 @@ R.inicio=()=>{setTimeout(verHito,900);const L=LIT.hoy(),pal=palabraHoy(),lec=lec
   !sig&&!primeros?liCard(['copquees','people','Armar o animar un comité','Qué es un COPPAS y su ruta en ocho pasos']):''].filter(Boolean).map(h=>`<div class="hcell" role="listitem">${h}</div>`).join('')})()}</div></div>
  ${nueva?'':`<div class="sec"><div class="row"><h3>Pendiente</h3><button class="lnk" data-go="avance">Mi camino · ${T.gen} %</button></div>${P.length?`<div class="stack">${P.map(liCard).join('')}</div>`:'<div class="card sem ok"><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">No tienes nada a medias. Buen momento para leer algo nuevo o para orar con calma.</div></div>'}</div>`}
  ${sello()}</div>`};
-const VER='4.26';const VERV='1.0';
+const VER='4.27';const VERV='1.0';
 function fichaLlena(n){const f=COPFICHAS[+n-1];if(!f)return false;const v=(S.fich&&S.fich[f[0]])||{};return Object.keys(v).length>0}
 function stats(){
  const totF=FL.length, leidas=FL.filter(f=>S.read[`f-${f.c}-${f.i}`]).length;
@@ -1436,14 +1436,14 @@ function fespFecha(s,y){let m;
  if(s==='sf'){for(let d=26;d<=31;d++){const x=d12(y,12,d);if(x.getDay()===0)return x}return d12(y,12,30)}
  if(m=s.match(/^nd:(\d+)-(-?\d+)-(\d)$/)){const M=+m[1],n=+m[2],w=+m[3];
   if(n>0){const a=d12(y,M,1);return dmas(a,((w-a.getDay()+7)%7)+(n-1)*7)}
-  const z=d12(y,M+1,0);return dmas(z,-((z.getDay()-w+7)%7))}
+  const z=d12(y,M+1,0);return dmas(z,-((z.getDay()-w+7)%7)-7*(-n-1))}
  return null}
 const hoyD=()=>{const n=new Date();return d12(n.getFullYear(),n.getMonth()+1,n.getDate())};
 function fespProx(e){const h=hoyD(),y=h.getFullYear();let d=fespFecha(e[2],y);if(d<h)d=fespFecha(e[2],y+1);return d}
 const fespHoy=()=>{const h=+hoyD();return FESP.filter(e=>+fespFecha(e[2],hoyD().getFullYear())===h)};
 const fespTexto=e=>(S.fespTxt&&S.fespTxt[e[0]])||e[4];
 /* Fechas que ya tienen su propia pintura vertical (img/f-<id>.webp) */
-const FPINT=new Map([['inmaculada','fig']]);const fTema=e=>FPINT.has(e[0])?'pint:'+e[0]+':'+FPINT.get(e[0]):e[3];
+const FPINT=new Map([['inmaculada',.29],['candelaria',.07],['chiquinquira',.07],['carmen',.04],['asuncion',.05],['mercedes',.07]]);const fTema=e=>FPINT.has(e[0])?'pint:'+e[0]+':fig:'+FPINT.get(e[0]):e[3];
 function fespCard(){const L=fespHoy();if(!L.length)return '';const e=L[0];
  return `<button class="card fhoy fz-${e[3]}" style="margin:0 0 12px" data-go="fecha-${e[0]}"><img class="fhart" src="${fArteE(e)}" alt=""><span class="fhi">${emb(FEMB[e[3]]||'star')}</span><span><span class="tag">Hoy es</span><h4>${esc(e[1])}</h4><span class="meta">Comparte un saludo con tu familia y tu comunidad</span></span></button>`}
 function fespVista(id){const e=FESP.find(x=>x[0]===id);if(!e)return R.fechas();const d=fespProx(e),hoy=+d===+hoyD(),t=fespTexto(e),propio=!!(S.fespTxt&&S.fespTxt[id]);
