@@ -636,7 +636,7 @@ R.inicio=()=>{setTimeout(verHito,900);const L=LIT.hoy(),pal=palabraHoy(),lec=lec
   !sig&&!primeros?liCard(['copquees','people','Armar o animar un comité','Qué es un COPPAS y su ruta en ocho pasos']):''].filter(Boolean).map(h=>`<div class="hcell" role="listitem">${h}</div>`).join('')})()}</div></div>
  ${nueva?'':`<div class="sec"><div class="row"><h3>Pendiente</h3><button class="lnk" data-go="avance">Mi camino · ${T.gen} %</button></div>${P.length?`<div class="stack">${P.map(liCard).join('')}</div>`:'<div class="card sem ok"><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">No tienes nada a medias. Buen momento para leer algo nuevo o para orar con calma.</div></div>'}</div>`}
  ${sello()}</div>`};
-const VER='4.29';const VERV='1.0';
+const VER='4.30';const VERV='1.0';
 function fichaLlena(n){const f=COPFICHAS[+n-1];if(!f)return false;const v=(S.fich&&S.fich[f[0]])||{};return Object.keys(v).length>0}
 function stats(){
  const totF=FL.length, leidas=FL.filter(f=>S.read[`f-${f.c}-${f.i}`]).length;
@@ -1451,7 +1451,7 @@ function fespProx(e){const h=hoyD(),y=h.getFullYear();let d=fespFecha(e[2],y);if
 const fespHoy=()=>{const h=+hoyD();return FESP.filter(e=>+fespFecha(e[2],hoyD().getFullYear())===h)};
 const fespTexto=e=>(S.fespTxt&&S.fespTxt[e[0]])||e[4];
 /* Fechas que ya tienen su propia pintura vertical (img/f-<id>.webp) */
-const FPINT=new Map([['inmaculada',.29],['candelaria',.07],['chiquinquira',.07],['carmen',.04],['asuncion',.05],['mercedes',.07],['rosario',.07],['guadalupe',.07],['familia',.07],['anonuevo',.07],['reyes',.07],['nochebuena',.07],['navidad',.17]]);const fTema=e=>FPINT.has(e[0])?'pint:'+e[0]+':fig:'+FPINT.get(e[0]):e[3];
+const FPINT=new Map([['inmaculada',.29],['candelaria',.07],['chiquinquira',.07],['carmen',.04],['asuncion',.05],['mercedes',.07],['rosario',.07],['guadalupe',.07],['familia',.07],['anonuevo',.07],['reyes',.07],['nochebuena',.07],['navidad',.17],['aguinaldos',.25],['velitas',.07],['finano',.07],['ceniza',.12]]);const fTema=e=>FPINT.has(e[0])?'pint:'+e[0]+':fig:'+FPINT.get(e[0]):e[3];
 function fespCard(){const L=fespHoy();if(!L.length)return '';const e=L[0];
  return `<button class="card fhoy fz-${e[3]}" style="margin:0 0 12px" data-go="fecha-${e[0]}"><img class="fhart" src="${fArteE(e)}" alt=""><span class="fhi">${emb(FEMB[e[3]]||'star')}</span><span><span class="tag">Hoy es</span><h4>${esc(e[1])}</h4><span class="meta">Comparte un saludo con tu familia y tu comunidad</span></span></button>`}
 function fespVista(id){const e=FESP.find(x=>x[0]===id);if(!e)return R.fechas();const d=fespProx(e),hoy=+d===+hoyD(),t=fespTexto(e),propio=!!(S.fespTxt&&S.fespTxt[id]);
