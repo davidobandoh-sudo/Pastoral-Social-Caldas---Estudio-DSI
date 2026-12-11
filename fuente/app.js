@@ -475,13 +475,14 @@ const TMOT=(()=>{const R=s=>{let a=s;return()=>(a=(a*16807)%2147483647)/21474836
   x.strokeStyle='#6f9a5a';x.lineWidth=4;x.beginPath();x.moveTo(W/2+60,1080);x.quadraticCurveTo(W/2+110,1120,W/2+160,1110);x.stroke();x.fillStyle='#7fae66';for(let i=0;i<5;i++){x.beginPath();x.ellipse(W/2+76+i*20,1092+i*5+(i%2?14:-6),12,5,.5+(i%2?.6:-.4),0,7);x.fill()}
   lomas(x,W,H,1190,'rgba(20,60,70,.75)',41,50)}}
  }})();
+let PIE='0';
 async function pintaTarjeta(texto,autor,etq,tema,fd){
  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
  const largo=String(texto).length>150,SER='"DM Serif Display",Georgia,serif',RD='"Source Serif 4",Georgia,serif',UI='"Source Sans 3",sans-serif';
  try{await Promise.all(['italic 600 80px "Cormorant Garamond"','400 80px "DM Serif Display"','italic 400 54px "Source Serif 4"','600 32px "Source Sans 3"','400 30px "Source Sans 3"'].map(f=>document.fonts.load(f)))}catch(e){}
  const n=new Date(),fr=banda(n.getHours()+n.getMinutes()/60),carga=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src;setTimeout(()=>r(null),4000)});
  const PINT=/^pint:/.test(tema||''),FIG=PINT&&/:fig/.test(tema),FR=FIG?(+String(tema).split(':')[3]||0):0,MOT=PINT?null:TMOT[tema],fuente=PINT?'img/f-'+tema.split(':')[1]+'.webp':MOT?null:(tema&&IMGT[tema]?'img/t-'+tema+'.webp':'img/pa-'+fr+'.webp');
- const [img,logo]=await Promise.all([fuente?carga(fuente):Promise.resolve(null),carga('icon-512.png')]);
+ const ST=(typeof window!=='undefined'&&window.PIE)||PIE,[img,logo,escudo,icono]=await Promise.all([fuente?carga(fuente):Promise.resolve(null),ST!=='0'?carga(LOGO_C):null,ST!=='0'?carga('img/escudo.webp'):null,carga('icon-512.png')]);
  const ls=v=>{if('letterSpacing' in x)x.letterSpacing=v};
  /* 1. Fondo: el cielo del paisaje se prolonga hacia arriba y se oscurece para que el texto respire */
  const LH=Math.round(W*768/1366),LY=H-LH;let top='#173d33';
@@ -523,11 +524,32 @@ async function pintaTarjeta(texto,autor,etq,tema,fd){
  }
  /* 6. Pie: logo, nombre y la fecha con el color del tiempo litúrgico */
  const LS=84,fy=H-F-40-LS;x.textAlign='left';
- if(logo){x.save();x.beginPath();x.arc(F+52+LS/2,fy+LS/2,LS/2,0,Math.PI*2);x.closePath();x.clip();x.drawImage(logo,F+52-LS*.08,fy-LS*.08,LS*1.16,LS*1.16);x.restore();x.strokeStyle='rgba(243,227,189,.75)';x.lineWidth=2;x.beginPath();x.arc(F+52+LS/2,fy+LS/2,LS/2,0,Math.PI*2);x.stroke()}
- const tx0=F+52+LS+22;x.fillStyle='#fffaf0';x.font='400 40px '+SER;x.fillText('Pastoral Social',tx0,fy+40);x.fillStyle='#e9c77b';x.font='400 26px '+UI;x.fillText('Cáritas Diocesana de Caldas',tx0,fy+74);
  let col='#e9c77b';if(!fd)try{const C={morado:'#9b6fc4',verde:'#6fbf8c',blanco:'#f4ecd6',rojo:'#e0605a',rosado:'#e79ab8'};col=C[LIT.hoy().color]||col}catch(e){}
  const nd=fd||n,fe=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][nd.getDay()]+' '+nd.getDate()+' de '+MES[nd.getMonth()];
- x.textAlign='right';x.font='600 25px '+UI;x.fillStyle='#f3e3bd';const fw=x.measureText(fe).width,rx=W-F-52;x.fillText(fe,rx,fy+50);x.fillStyle=col;x.beginPath();x.arc(rx-fw-16,fy+41,7,0,Math.PI*2);x.fill();
+ /* Medallón: círculo crema con aro dorado y el logo dentro */
+ const med=(im,cx,cy,r,k)=>{x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=12;x.shadowOffsetY=2;x.fillStyle='#fbf6ea';x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fill();x.restore();
+  if(im){const q=Math.min(2*r*k/im.width,2*r*k/im.height),iw=im.width*q,ih=im.height*q;x.drawImage(im,cx-iw/2,cy-ih/2,iw,ih)}
+  x.strokeStyle='rgba(214,178,98,.95)';x.lineWidth=2.5;x.beginPath();x.arc(cx,cy,r-1,0,Math.PI*2);x.stroke();x.strokeStyle='rgba(214,178,98,.45)';x.lineWidth=1.2;x.beginPath();x.arc(cx,cy,r+5,0,Math.PI*2);x.stroke()};
+ if(ST==='0'){/* Pie de siempre: el logo de la Pastoral Social, el nombre y la fecha */
+  if(icono){x.save();x.beginPath();x.arc(F+52+LS/2,fy+LS/2,LS/2,0,Math.PI*2);x.closePath();x.clip();x.drawImage(icono,F+52-LS*.08,fy-LS*.08,LS*1.16,LS*1.16);x.restore();x.strokeStyle='rgba(243,227,189,.75)';x.lineWidth=2;x.beginPath();x.arc(F+52+LS/2,fy+LS/2,LS/2,0,Math.PI*2);x.stroke()}
+  const tx0=F+52+LS+22;x.textAlign='left';x.fillStyle='#fffaf0';x.font='400 40px '+SER;x.fillText('Pastoral Social',tx0,fy+40);x.fillStyle='#e9c77b';x.font='400 26px '+UI;x.fillText('Cáritas Diocesana de Caldas',tx0,fy+74);
+  x.textAlign='right';x.font='600 25px '+UI;x.fillStyle='#f3e3bd';const fw=x.measureText(fe).width,rx=W-F-52;x.fillText(fe,rx,fy+50);x.fillStyle=col;x.beginPath();x.arc(rx-fw-16,fy+41,7,0,Math.PI*2);x.fill()}
+ else if(ST==='B'){/* Banda crema, como el pie de una carta */
+  const bx=F+12,bw=W-2*F-24,bh=150,by=H-F-12-bh;x.save();rr(bx,by,bw,bh,16);x.clip();x.fillStyle='#f8f1e1';x.fillRect(bx,by,bw,bh);x.fillStyle='#c9a24a';x.fillRect(bx,by,bw,3);x.restore();
+  const cy=by+bh/2+1,EH=100;if(escudo){const ew=escudo.width*EH/escudo.height;x.drawImage(escudo,bx+34,cy-EH/2,ew,EH);var lx2=bx+34+ew+18}else var lx2=bx+34;
+  if(logo){const q=78/Math.max(logo.width,logo.height);x.drawImage(logo,lx2,cy-logo.height*q/2,logo.width*q,logo.height*q);lx2+=logo.width*q}
+  x.fillStyle='rgba(18,56,46,.25)';x.fillRect(lx2+22,cy-38,2,76);
+  const t0=lx2+46;x.textAlign='left';x.fillStyle='#12382e';x.font='400 38px '+SER;x.fillText('Pastoral Social',t0,cy-4);x.fillStyle='#8a6a22';x.font='400 25px '+UI;x.fillText('Cáritas Diocesana de Caldas',t0,cy+30);
+  x.textAlign='right';x.font='600 24px '+UI;x.fillStyle='#12382e';const fw=x.measureText(fe).width,rx=bx+bw-34;x.fillText(fe,rx,cy+9);x.fillStyle=col==='#f4ecd6'?'#c9a24a':col;x.beginPath();x.arc(rx-fw-15,cy+1,7,0,Math.PI*2);x.fill()}
+ else if(ST==='C'){/* Pie centrado: los dos sellos sobre una línea dorada, el nombre y la fecha debajo */
+  const cy=H-F-134,r=36,g=12;x.strokeStyle='rgba(214,178,98,.6)';x.lineWidth=1.5;x.beginPath();x.moveTo(F+70,cy);x.lineTo(W/2-r*2-g/2-18,cy);x.moveTo(W/2+r*2+g/2+18,cy);x.lineTo(W-F-70,cy);x.stroke();
+  med(escudo,W/2-r-g/2,cy,r,.8);med(logo,W/2+r+g/2,cy,r,.66);
+  x.textAlign='center';x.fillStyle='#e9c77b';x.font='600 23px '+UI;const tt='PASTORAL SOCIAL  ·  CÁRITAS DIOCESANA DE CALDAS';if('letterSpacing' in x)x.letterSpacing='3px';x.fillText(tt,W/2,cy+r+38);if('letterSpacing' in x)x.letterSpacing='0px';
+  x.fillStyle='#f3e3bd';x.font='400 23px '+UI;const fw=x.measureText(fe).width;x.fillText(fe,W/2+9,cy+r+70);x.fillStyle=col;x.beginPath();x.arc(W/2-fw/2-6,cy+r+62,6,0,Math.PI*2);x.fill()}
+ else{/* A: dos medallones, cada logo en su propio sello */
+  const r=46,cy=fy+LS/2,c1=F+52+r,c2=c1+2*r+14;med(escudo,c1,cy,r,.8);med(logo,c2,cy,r,.66);
+  const tx0=c2+r+24;x.textAlign='left';x.fillStyle='#fffaf0';x.font='400 40px '+SER;x.fillText('Pastoral Social',tx0,fy+40);x.fillStyle='#e9c77b';x.font='400 26px '+UI;x.fillText('Cáritas Diocesana de Caldas',tx0,fy+74);
+  x.textAlign='right';x.font='600 25px '+UI;x.fillStyle='#f3e3bd';const fw=x.measureText(fe).width,rx=W-F-52;x.fillText(fe,rx,fy+50);x.fillStyle=col;x.beginPath();x.arc(rx-fw-16,fy+41,7,0,Math.PI*2);x.fill()}
  x.textAlign='left';
  const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)throw 0;
  return new File([blob],'pastoral-social-caldas.png',{type:'image/png'})}
@@ -642,7 +664,7 @@ R.inicio=()=>{setTimeout(verHito,900);const L=LIT.hoy(),pal=palabraHoy(),lec=lec
   !sig&&!primeros?liCard(['copquees','people','Armar o animar un comité','Qué es un COPPAS y su ruta en ocho pasos']):''].filter(Boolean).map(h=>`<div class="hcell" role="listitem">${h}</div>`).join('')})()}</div></div>
  ${nueva?'':`<div class="sec"><div class="row"><h3>Pendiente</h3><button class="lnk" data-go="avance">Mi camino · ${T.gen} %</button></div>${P.length?`<div class="stack">${P.map(liCard).join('')}</div>`:'<div class="card sem ok"><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">No tienes nada a medias. Buen momento para leer algo nuevo o para orar con calma.</div></div>'}</div>`}
  ${sello()}</div>`};
-const VER='4.31';const VERV='1.0';
+const VER='4.32';const VERV='1.0';
 function fichaLlena(n){const f=COPFICHAS[+n-1];if(!f)return false;const v=(S.fich&&S.fich[f[0]])||{};return Object.keys(v).length>0}
 function stats(){
  const totF=FL.length, leidas=FL.filter(f=>S.read[`f-${f.c}-${f.i}`]).length;
@@ -747,7 +769,7 @@ R.glosario=()=>hdr('Glosario')+`<div class="pad fade" style="padding-top:12px"><
 R.testigos=()=>hdr('Testigos')+`<div class="pad fade" style="padding-top:12px"><div class="stack">${TESTIGOS.map((g,i)=>`<div class="card" id="tes-${i}"><h3 style="font-size:20px"><span class="med" style="vertical-align:3px;margin-right:8px">${esc(g[0].replace(/^(San|Santa|Beato|Fray)\s+/,'')[0])}</span>${esc(g[0])}</h3><div style="font:16px/1.45 var(--read);margin-top:3px">${esc(g[1])}</div></div>`).join('')}</div></div>`;
 R.guardados=()=>{const fs=Object.keys(S.fav).filter(k=>byId[k]),ns=Object.keys(S.notes).filter(k=>S.notes[k]&&byId[k]);return hdr('Mis guardados')+`<div class="pad fade" style="padding-top:12px">${!fs.length&&!ns.length?'<p class="empty">Toca la estrella en una ficha para guardarla, o escribe una nota al final de ella.</p>':''}<div class="stack">${fs.map(k=>`<button class="card" data-go="${k}"><h4 style="margin:0;font:600 17px var(--ui)">${esc(byId[k].t)}</h4><span class="meta">${esc(byId[k].k)}</span></button>`).join('')}</div>${ns.length?`<div class="sec"><h3>Notas</h3><div class="stack">${ns.map(k=>`<button class="card" data-go="${k}"><span class="tag">${esc(byId[k].t)}</span><div style="font:16px/1.4 var(--read);white-space:pre-wrap">${esc(S.notes[k])}</div></button>`).join('')}</div></div>`:''}</div>`};
 R.privacidad=()=>hdr('Privacidad')+`<div class="pad fade" style="padding-top:12px"><p class="reader">Esta aplicación no recoge información de nadie. Aquí está el detalle, según la Ley 1581 de 2012.</p><div class="stack">${PRIV.map(p=>`<div class="card"><h4 style="margin:0 0 4px;font:600 17px var(--ui)">${esc(p[0])}</h4><div style="font:calc(16.5px*var(--fs))/1.45 var(--read)">${esc(p[1])}</div></div>`).join('')}</div>${sello()}</div>`;
-R.siglas=()=>hdr('Siglas y fuentes')+`<div class="pad fade reader" style="padding-top:12px;font-size:16px"><p>La numeración del DOCAT sigue la edición de Paulus (2016), de 328 preguntas. Algunas ediciones en español numeran de otra manera, sobre todo en los temas de bioética.</p><p>Los textos son una explicación propia, no una traducción literal del libro. Para el texto exacto, acude al DOCAT o a los documentos enlazados.</p><p>Las frases del Evangelio del día vienen de La Biblia en Español Sencillo (AudioBiblia.org), una traducción actual en español de América Latina, de dominio público; las referencias siguen el leccionario romano.</p><p><b>Se apoya en:</b> DOCAT; Guía de estudio DOCAT (SEPI/CRS); Compilado DOCAT y Resumen DSI (Universidad Católica de Salta); Formación continua para equipos de Cáritas (Cáritas Asturias); y los documentos del Magisterio citados.</p><p>${esc(SIGLAS)}</p>${sello()}</div>`;
+R.siglas=()=>hdr('Siglas y fuentes')+`<div class="pad fade reader" style="padding-top:12px;font-size:16px"><p>La numeración del DOCAT sigue la edición de Paulus (2016), de 328 preguntas. Algunas ediciones en español numeran de otra manera, sobre todo en los temas de bioética.</p><p>Los textos son una explicación propia, no una traducción literal del libro. Para el texto exacto, acude al DOCAT o a los documentos enlazados.</p><p>Las frases del Evangelio del día vienen de La Biblia en Español Sencillo (AudioBiblia.org), una traducción actual de dominio público, revisada y ajustada al vocabulario de la Biblia católica y del leccionario (por ejemplo «conviértanse», «Evangelio», «publicanos», «llena de gracia», «sábado»); las referencias siguen el leccionario romano.</p><p><b>Se apoya en:</b> DOCAT; Guía de estudio DOCAT (SEPI/CRS); Compilado DOCAT y Resumen DSI (Universidad Católica de Salta); Formación continua para equipos de Cáritas (Cáritas Asturias); y los documentos del Magisterio citados.</p><p>${esc(SIGLAS)}</p>${sello()}</div>`;
 let term='',sver='',sT=null;
 /* ================= BUSCADOR GLOBAL =================
    Un solo índice sobre todo el contenido. Se arma la primera vez que alguien busca (no en el arranque)
@@ -1485,9 +1507,21 @@ R.fechas=()=>{const h=+hoyD(),L=FESP.map(e=>[e,fespProx(e)]).sort((a,b)=>a[1]-b[
  let mes=-1,out='';
  L.slice(1).forEach(([e,d])=>{const n=Math.round((d-h)/864e5),m=d.getFullYear()*12+d.getMonth();if(m!==mes){mes=m;out+=`<div class="fmes">${MES[d.getMonth()]}${d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():''}</div>`}
   out+=`<button class="card fli${n===0?' hoy':n<=7?' pronto':''}" data-go="fecha-${e[0]}">${fThumb(e)}<span style="min-width:0"><h4>${esc(e[1])}</h4><span class="fdt">${['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][d.getDay()]} ${d.getDate()}</span></span><span class="fpill">${n===0?'Hoy':n===1?'Mañana':'En '+n+' días'}</span></button>`});
- return hdr('Fechas especiales')+`<div class="pad fade" style="padding-top:12px"><p class="meta">Un saludo con sentido para compartir en cada fecha especial. Las fechas se calculan solas cada año.</p>
+ return hdr('Fechas especiales')+`<div class="pad fade" style="padding-top:12px"><p class="meta">Un saludo con sentido para compartir en cada fecha especial. Cuando una fecha pasa, la app pone sola la del año siguiente.</p>
  <button class="fhero" data-go="fecha-${e0[0]}" style="background:${FBG[e0[3]]||'#13203d'}"><img src="${fArteE(e0)}" alt=""><span class="fht"><span class="tag">${n0===0?'Hoy':n0===1?'Mañana':'En '+n0+' días'} · ${esc(fechaC(d0))}</span><h3>${esc(e0[1])}</h3><span class="meta">Toca para ver y compartir el saludo</span></span></button>
  <div class="stack">${out}</div>${sello()}</div>`};
+/* Aviso en el teléfono el día de cada fecha especial (8:00 a. m.), para los próximos doce meses.
+   Se reprograma solo cada día que se abre la app, así nunca se acaban. */
+async function fespAvisos(){const ln=LN();if(!ln||!S.msgAviso)return;
+ try{const p=await ln.checkPermissions();if(!p||p.display!=='granted')return}catch(e){return}
+ const hoy=ISO(new Date());if(S.fespAv===hoy)return;
+ try{const ids=[];for(let i=0;i<80;i++)ids.push({id:7800+i});await ln.cancel({notifications:ids}).catch(()=>{});
+  const ahora=Date.now(),N=[];
+  FESP.forEach(e=>{const d=fespProx(e);const at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),8,0,0);if(+at>ahora&&+at-ahora<366*864e5)N.push([at,e])});
+  N.sort((a,b)=>a[0]-b[0]);
+  await ln.schedule({notifications:N.slice(0,60).map(([at,e],i)=>({id:7800+i,title:'Hoy celebramos: '+e[1],body:'Toca para ver la imagen y compartir el saludo.',smallIcon:'ic_stat_caritas',iconColor:'#12382E',schedule:{at,allowWhileIdle:true},extra:{go:'fecha-'+e[0]}}))});
+  S.fespAv=hoy;save()}catch(e){}}
+setTimeout(fespAvisos,3500);
 /* ================= COPPAS ================= */
 R.coppas=()=>{const hechos=COPPASOS.filter(x=>fichaLlena(x[10])).length;
  return hdr('COPPAS')+`<div class="banner">${scene(1010,320,'people')}<div class="bt"><div class="eyebrow">Comité Parroquial de Pastoral Social</div><h1>Servir juntos</h1></div></div>
@@ -1582,7 +1616,7 @@ function render(){const v=view();if(REDIR[v]){location.replace('#'+REDIR[v]);ret
  const nt=$('#note');if(nt)nt.addEventListener('input',()=>{S.notes[v]=nt.value;save()});
  document.querySelectorAll('[data-nota]').forEach(x=>x.addEventListener('input',()=>{S.notes=S.notes||{};x.value?S.notes[x.dataset.nota]=x.value:delete S.notes[x.dataset.nota];save()}));
  document.querySelectorAll('[data-fich]').forEach(x=>x.addEventListener('input',()=>{const[a,b]=x.dataset.fich.split('-');S.fich=S.fich||{};S.fich[a]=S.fich[a]||{};x.value?S.fich[a][b]=x.value:delete S.fich[a][b];save()}));
- const av=$('#avtog');if(av)av.addEventListener('change',async()=>{if(av.checked){const ok=await pedirAvisos();S.msgAviso=ok;if(!ok)aviso('El teléfono no dejó mostrar avisos. Actívalos en los ajustes de la app.')}else S.msgAviso=false;save();brSync();render()});
+ const av=$('#avtog');if(av)av.addEventListener('change',async()=>{if(av.checked){const ok=await pedirAvisos();S.msgAviso=ok;if(ok){S.fespAv=null;setTimeout(fespAvisos,300)}if(!ok)aviso('El teléfono no dejó mostrar avisos. Actívalos en los ajustes de la app.')}else S.msgAviso=false;save();brSync();render()});
  document.querySelectorAll('[data-borr]').forEach(x=>x.addEventListener(x.type==='checkbox'?'change':'input',()=>{S.borr={...BORR0,...(S.borr||{})};S.borr[x.dataset.borr]=x.type==='checkbox'?x.checked:x.value;save();const pv=$('#redprev');if(pv)pv.innerHTML=redPrev()}));
  const ft=$('#ftxt');if(ft){let tm;ft.addEventListener('input',()=>{const id=view().slice(6),e=FESP.find(x=>x[0]===id);if(!e)return;S.fespTxt=S.fespTxt||{};const v=ft.value.trim();if(v&&v!==e[4])S.fespTxt[id]=v;else delete S.fespTxt[id];save();clearTimeout(tm);tm=setTimeout(()=>fespPrev(e),700)})}
  const di=$('#dq');if(di)di.addEventListener('input',()=>{dq=di.value;$('#dres').innerHTML=dudaRes()});
