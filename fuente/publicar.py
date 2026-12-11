@@ -59,6 +59,8 @@ def main():
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             '<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">'
             '<title>Cáritas Caldas</title>'
+            '<script>(function(){var n=new Date(),h=n.getHours()+n.getMinutes()/60,b=h<5?"noche":h<6.75?"alba":h<9?"manana":h<16?"dia":h<18.25?"tarde":h<19.75?"ocaso":"noche";'
+            'var i=new Image();i.decoding="async";window.__PA={ok:false,img:i};i.onload=i.onerror=function(){window.__PA.ok=true;window.__PA.cb&&window.__PA.cb()};i.src="img/pa-"+b+".webp"})()</script>'
             f'<style>{fuentes_css()}{css}</style></head><body><main id="app"></main>'
             '<nav class="nav" id="nav" aria-label="Principal"></nav>'
             f'<script>{datos}</script><script>{app}</script>{registro}</body></html>')

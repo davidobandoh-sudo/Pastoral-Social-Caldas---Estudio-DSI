@@ -26,7 +26,6 @@ const FESP=[
  ['patria','Día de la Independencia','f:7-20','paisaje','Colombia es tierra bendecida de montañas, ríos y gente buena. Que Dios la proteja y nos haga constructores de paz.',''],
  ['asuncion','Asunción de la Virgen María','f:8-15','marian','María es llevada al cielo en cuerpo y alma. Desde allí, como Madre, no deja de mirarnos con ternura y de esperarnos.',''],
  ['paz','Semana por la Paz','nd:9-1-0','paloma','La paz comienza en un corazón reconciliado. Que donde haya odio sembremos amor, y donde haya ofensa, perdón.',''],
- ['amistad','Día del Amor y la Amistad','nd:9-3-6','corazon','Cada amistad verdadera es un regalo de Dios. Gracias por los amigos que hacen la vida más bella y el camino más liviano.',''],
  ['mercedes','Nuestra Señora de las Mercedes','f:9-24','marian','La Virgen de las Mercedes es Madre de la libertad. Que rompa las cadenas que nos atan por dentro y nos haga libres para amar.',''],
  ['migrante','Jornada del Migrante y del Refugiado','nd:9--1-0','paisaje','Jesús también fue migrante y tuvo que dejar su tierra. En cada persona que llega de lejos, es Él quien toca a nuestra puerta.',''],
  ['biblia','San Jerónimo · Día de la Biblia','f:9-30','estrella','La Palabra de Dios es luz que guía y consuela. Quien la abre con el corazón escucha la voz de un Padre que habla con amor.',''],
