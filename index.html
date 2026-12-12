@@ -3870,7 +3870,7 @@ R.inicio=()=>{setTimeout(verHito,900);const L=LIT.hoy(),pal=palabraHoy(),lec=lec
   !sig&&!primeros?liCard(['copquees','people','Armar o animar un comité','Qué es un COPPAS y su ruta en ocho pasos']):''].filter(Boolean).map(h=>`<div class="hcell" role="listitem">${h}</div>`).join('')})()}</div></div>
  ${nueva?'':`<div class="sec"><div class="row"><h3>Pendiente</h3><button class="lnk" data-go="avance">Mi camino · ${T.gen} %</button></div>${P.length?`<div class="stack">${P.map(liCard).join('')}</div>`:'<div class="card sem ok"><div style="font:calc(16.5px*var(--fs))/1.5 var(--read)">No tienes nada a medias. Buen momento para leer algo nuevo o para orar con calma.</div></div>'}</div>`}
  ${sello()}</div>`};
-const VER='4.32';const VERV='1.0';
+const VER='4.33';const VERV='1.0';
 function fichaLlena(n){const f=COPFICHAS[+n-1];if(!f)return false;const v=(S.fich&&S.fich[f[0]])||{};return Object.keys(v).length>0}
 function stats(){
  const totF=FL.length, leidas=FL.filter(f=>S.read[`f-${f.c}-${f.i}`]).length;
@@ -4685,7 +4685,7 @@ function fespProx(e){const h=hoyD(),y=h.getFullYear();let d=fespFecha(e[2],y);if
 const fespHoy=()=>{const h=+hoyD();return FESP.filter(e=>+fespFecha(e[2],hoyD().getFullYear())===h)};
 const fespTexto=e=>(S.fespTxt&&S.fespTxt[e[0]])||e[4];
 /* Fechas que ya tienen su propia pintura vertical (img/f-<id>.webp) */
-const FPINT=new Map([['inmaculada',.29],['candelaria',.07],['chiquinquira',.07],['carmen',.04],['asuncion',.05],['mercedes',.07],['rosario',.07],['guadalupe',.07],['familia',.07],['anonuevo',.07],['reyes',.07],['nochebuena',.07],['navidad',.17],['aguinaldos',.25],['velitas',.07],['finano',.07],['ceniza',.12],['mujer',.07],['sanjose',.07],['anunciacion',.07],['ramos',.07],['jueves',.2],['viernes',.07],['pascua',.07],['misericordia',.07],['madre',.15],['pentecostes',.12],['nino',.12],['trabajo',.07],['maestro',.1],['corpus',.2],['corazon',.07],['padre',.18],['sanpedro',.07],['abuelos',.12],['patria',.07],['paz',.18]]);const fTema=e=>FPINT.has(e[0])?'pint:'+e[0]+':fig:'+FPINT.get(e[0]):e[3];
+const FPINT=new Map([['inmaculada',.29],['candelaria',.07],['chiquinquira',.07],['carmen',.04],['asuncion',.05],['mercedes',.07],['rosario',.07],['guadalupe',.07],['familia',.07],['anonuevo',.07],['reyes',.07],['nochebuena',.07],['navidad',.17],['aguinaldos',.25],['velitas',.07],['finano',.07],['ceniza',.12],['mujer',.07],['sanjose',.07],['anunciacion',.07],['ramos',.07],['jueves',.2],['viernes',.07],['pascua',.07],['misericordia',.07],['madre',.15],['pentecostes',.12],['nino',.12],['trabajo',.07],['maestro',.1],['corpus',.2],['corazon',.07],['padre',.18],['sanpedro',.07],['abuelos',.12],['patria',.07],['paz',.18],['migrante',.12],['biblia',.15],['francisco',.07],['domund',.07],['santos',.07],['difuntos',.07],['pobres',.1],['cristorey',.07]]);const fTema=e=>FPINT.has(e[0])?'pint:'+e[0]+':fig:'+FPINT.get(e[0]):e[3];
 /* Fechas especiales que están cerca (de hoy a 3 días), la más próxima primero */
 const fespCerca=()=>{const h=+hoyD();return FESP.map(e=>[e,Math.round((+fespProx(e)-h)/864e5)]).filter(x=>x[1]>=0&&x[1]<=3).sort((a,b)=>a[1]-b[1])};
 function fespCard(){const L=fespCerca();if(!L.length)return '';const [e,n]=L[0],pin=FPINT.has(e[0]),y=pin?Math.min(45,Math.round(FPINT.get(e[0])*100)+10):60;
