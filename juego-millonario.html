@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Quién quiere ser experto en DSI?</title>
+<style>
+  :root { --azul:#0b1a4a; --azul2:#16307a; --oro:#f5c542; --verde:#2fa84f; --rojo:#c8352e; --texto:#f4f6ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--texto);
+    background:radial-gradient(circle at 50% 20%, #23408f 0%, var(--azul) 60%, #050b24 100%); min-height:100vh; }
+  .app { max-width:1100px; margin:0 auto; padding:16px; display:grid; grid-template-columns:1fr 230px; gap:16px; }
+  @media (max-width:760px){ .app{ grid-template-columns:1fr; } .escalera{ order:-1; max-height:none; } .escalera ol{ display:flex; flex-wrap:wrap; gap:4px; } .escalera li{ flex:1 0 30%; } }
+  h1 { text-align:center; color:var(--oro); margin:12px 0 4px; font-size:clamp(1.3rem,3vw,2rem); }
+  .sub { text-align:center; opacity:.8; margin:0 0 12px; }
+  .panel { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.15); border-radius:14px; padding:16px; }
+  .comodines { display:flex; gap:10px; justify-content:center; margin-bottom:14px; flex-wrap:wrap; }
+  .comodin { background:var(--azul2); color:var(--texto); border:2px solid var(--oro); border-radius:999px; padding:8px 14px; font-weight:700; cursor:pointer; }
+  .comodin:disabled { opacity:.3; cursor:default; text-decoration:line-through; }
+  .pregunta { background:linear-gradient(180deg,#1b3a8f,#0e2160); border:2px solid #7f9cff; border-radius:40px; padding:20px 26px; text-align:center; font-size:clamp(1rem,2.4vw,1.35rem); min-height:90px; display:flex; align-items:center; justify-content:center; }
+  .opciones { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  @media (max-width:560px){ .opciones{ grid-template-columns:1fr; } }
+  .opcion { background:linear-gradient(180deg,#1b3a8f,#0e2160); border:2px solid #7f9cff; color:var(--texto); border-radius:30px; padding:14px 18px; text-align:left; font-size:1rem; cursor:pointer; transition:background .2s; }
+  .opcion b { color:var(--oro); margin-right:8px; }
+  .opcion:hover:not(:disabled) { border-color:var(--oro); }
+  .opcion.elegida { background:#e39b1b; color:#111; } .opcion.elegida b{ color:#111; }
+  .opcion.correcta { background:var(--verde); } .opcion.mala { background:var(--rojo); }
+  .opcion.oculta { visibility:hidden; }
+  .info { text-align:center; margin-top:14px; min-height:1.5em; }
+  .botones { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+  .btn { background:var(--oro); color:#111; border:0; border-radius:10px; padding:10px 18px; font-weight:700; cursor:pointer; font-size:1rem; }
+  .btn.sec { background:transparent; color:var(--texto); border:1px solid rgba(255,255,255,.4); }
+  .escalera ol { list-style:none; margin:0; padding:0; display:flex; flex-direction:column-reverse; }
+  .escalera li { padding:5px 10px; border-radius:8px; font-size:.95rem; display:flex; justify-content:space-between; }
+  .escalera li.seguro { color:var(--oro); font-weight:700; }
+  .escalera li.actual { background:var(--oro); color:#111; font-weight:700; }
+  .escalera li.pasada { opacity:.5; }
+  .barras { display:flex; gap:14px; justify-content:center; align-items:flex-end; height:140px; margin-top:12px; }
+  .barra { width:40px; text-align:center; } .barra div{ background:var(--oro); border-radius:6px 6px 0 0; }
+  .oculto { display:none !important; }
+  /* Editor */
+  .editor textarea, .editor input { width:100%; background:#0a1440; color:var(--texto); border:1px solid #556; border-radius:8px; padding:8px; font:inherit; }
+  .editor .item { border:1px solid rgba(255,255,255,.2); border-radius:10px; padding:10px; margin:10px 0; }
+  .editor .fila { display:grid; grid-template-columns:auto 1fr; gap:6px 8px; align-items:center; margin-top:6px; }
+  .editor label { font-size:.9rem; }
+  .editor .cab { display:flex; justify-content:space-between; align-items:center; }
+</style>
+</head>
+<body>
+<script>
+/* =====================================================================
+   PARA MODIFICAR EL JUEGO SIN TOCAR CÓDIGO: abre el juego y pulsa
+   "Editar preguntas". Los cambios se guardan en ese navegador y se
+   pueden exportar/importar como archivo.
+
+   O, si prefieres, cambia directamente esta lista. Cada pregunta tiene:
+     p: el texto de la pregunta
+     o: las 4 opciones
+     c: la opción correcta (0 = A, 1 = B, 2 = C, 3 = D)
+   Van de la más fácil a la más difícil. Puedes poner las que quieras.
+   ===================================================================== */
+const TITULO = "¿Quién quiere ser experto en Doctrina Social?";
+const PREMIOS = ["100","200","300","500","1.000","2.000","4.000","8.000","16.000","32.000","64.000","125.000","250.000","500.000","1 MILLÓN"];
+const SEGUROS = [4, 9]; // posiciones (desde 0) de los premios asegurados: 1.000 y 32.000
+
+const PREGUNTAS_BASE = [
+  { p:"¿Qué significa la sigla DSI?", o:["Doctrina Social de la Iglesia","Dirección de Servicios Internos","Desarrollo Social Integrado","Diócesis Sin Iglesia"], c:0 },
+  { p:"¿Cuál es el principio sobre el que se apoyan todos los demás principios de la DSI?", o:["La propiedad privada","La dignidad de la persona humana","El libre mercado","La autoridad del Estado"], c:1 },
+  { p:"¿Cómo se llama el catecismo de la DSI para jóvenes?", o:["YOUCAT","DOCAT","CATECUMEN","SOCIALCAT"], c:1 },
+  { p:"¿Qué encíclica del papa Francisco trata sobre el cuidado de la casa común?", o:["Evangelii gaudium","Lumen fidei","Laudato si'","Amoris laetitia"], c:2 },
+  { p:"¿Qué principio afirma que Dios destinó la tierra y sus bienes al uso de todos?", o:["Destino universal de los bienes","Subsidiariedad","Participación","Bien común"], c:0 },
+  { p:"¿Cuál de estos NO es uno de los pasos del método 'ver, juzgar, actuar'?", o:["Ver","Juzgar","Actuar","Votar"], c:3 },
+  { p:"¿Qué papa escribió Rerum novarum, considerada la primera encíclica social moderna?", o:["Pío XI","León XIII","Juan XXIII","Pablo VI"], c:1 },
+  { p:"¿En qué año se publicó Rerum novarum?", o:["1789","1848","1891","1931"], c:2 },
+  { p:"¿Qué principio dice que una instancia superior no debe asumir lo que una inferior puede hacer por sí misma?", o:["Solidaridad","Subsidiariedad","Bien común","Participación"], c:1 },
+  { p:"¿Qué encíclica de Francisco (2020) trata sobre la fraternidad y la amistad social?", o:["Fratelli tutti","Laudato si'","Dilexit nos","Gaudete et exsultate"], c:0 },
+  { p:"¿Qué encíclica de Pablo VI dice que 'el desarrollo es el nuevo nombre de la paz'?", o:["Octogesima adveniens","Humanae vitae","Populorum progressio","Ecclesiam suam"], c:2 },
+  { p:"¿Qué encíclica de Juan XXIII se dirigió también a 'todos los hombres de buena voluntad'?", o:["Mater et magistra","Pacem in terris","Quadragesimo anno","Laborem exercens"], c:1 },
+  { p:"¿En qué encíclica habla Juan Pablo II de las 'estructuras de pecado'?", o:["Centesimus annus","Laborem exercens","Sollicitudo rei socialis","Redemptor hominis"], c:2 },
+  { p:"¿En qué año se publicó el Compendio de la Doctrina Social de la Iglesia?", o:["1991","2004","2009","2016"], c:1 },
+  { p:"¿Qué encíclica de Benedicto XVI (2009) une la caridad y la verdad en el desarrollo humano?", o:["Deus caritas est","Spe salvi","Caritas in veritate","Verbum Domini"], c:2 }
+];
+</script>
+
+<h1 id="titulo"></h1>
+<p class="sub">Pastoral Social · Diócesis de Caldas</p>
+
+<!-- PANTALLA DE INICIO -->
+<div id="inicio" class="app" style="grid-template-columns:1fr">
+  <div class="panel" style="text-align:center">
+    <p>Responde 15 preguntas seguidas para llegar al millón. Los premios en <b style="color:var(--oro)">dorado</b> son seguros: si fallas, te quedas con el último que alcanzaste.</p>
+    <p>Tienes 3 comodines: <b>50:50</b>, <b>Ayuda del público</b> y <b>Cambiar pregunta</b>.</p>
+    <div class="botones">
+      <button class="btn" onclick="empezar()">▶ Jugar</button>
+      <button class="btn sec" onclick="abrirEditor()">✎ Editar preguntas</button>
+    </div>
+    <p id="aviso" style="opacity:.7;font-size:.9rem"></p>
+  </div>
+</div>
+
+<!-- JUEGO -->
+<div id="juego" class="app oculto">
+  <div class="panel">
+    <div class="comodines">
+      <button class="comodin" id="c50" onclick="cincuenta()">50:50</button>
+      <button class="comodin" id="cpub" onclick="publico()">👥 Público</button>
+      <button class="comodin" id="ccam" onclick="cambiar()">🔄 Cambiar</button>
+    </div>
+    <div class="pregunta" id="texto"></div>
+    <div class="opciones" id="opciones"></div>
+    <div class="barras oculto" id="barras"></div>
+    <div class="info" id="info"></div>
+    <div class="botones">
+      <button class="btn oculto" id="bSig" onclick="siguiente()">Siguiente pregunta →</button>
+      <button class="btn sec" id="bRetirar" onclick="retirarse()">🏳 Retirarme</button>
+      <button class="btn sec oculto" id="bInicio" onclick="volverInicio()">Volver al inicio</button>
+    </div>
+  </div>
+  <div class="panel escalera"><ol id="escalera"></ol></div>
+</div>
+
+<!-- EDITOR -->
+<div id="editor" class="app oculto editor" style="grid-template-columns:1fr">
+  <div class="panel">
+    <div class="cab"><h2 style="margin:0">Editar preguntas</h2><button class="btn sec" onclick="volverInicio()">✕ Cerrar</button></div>
+    <p style="opacity:.8">Ordénalas de la más fácil a la más difícil. Marca la opción correcta con el círculo. Se necesitan al menos 15 (las que sobren se usan para "Cambiar pregunta").</p>
+    <label>Título del juego <input id="edTitulo"></label>
+    <div id="lista"></div>
+    <div class="botones">
+      <button class="btn sec" onclick="agregar()">＋ Agregar pregunta</button>
+      <button class="btn" onclick="guardar()">💾 Guardar</button>
+      <button class="btn sec" onclick="exportar()">⬇ Exportar archivo</button>
+      <button class="btn sec" onclick="document.getElementById('archivo').click()">⬆ Importar archivo</button>
+      <button class="btn sec" onclick="restaurar()">↺ Restaurar originales</button>
+      <input type="file" id="archivo" accept=".json" class="oculto" onchange="importar(this)">
+    </div>
+    <p id="edMsg" class="info"></p>
+  </div>
+</div>
+
+<script>
+const LETRAS = ["A","B","C","D"];
+const CLAVE = "millonarioDSI";
+const $ = id => document.getElementById(id);
+
+function cargarDatos() {
+  try { const d = JSON.parse(localStorage.getItem(CLAVE)); if (d && Array.isArray(d.preguntas)) return d; } catch(e) {}
+  return { titulo: TITULO, preguntas: PREGUNTAS_BASE };
+}
+let datos = cargarDatos();
+$("titulo").textContent = datos.titulo;
+
+let nivel, banco, actual, comodines, bloqueado;
+
+function mostrar(id) { ["inicio","juego","editor"].forEach(x => $(x).classList.toggle("oculto", x !== id)); }
+function volverInicio() { datos = cargarDatos(); $("titulo").textContent = datos.titulo; mostrar("inicio"); }
+
+function empezar() {
+  if (datos.preguntas.length < PREMIOS.length) { $("aviso").textContent = `Se necesitan al menos ${PREMIOS.length} preguntas (hay ${datos.preguntas.length}).`; return; }
+  // Las 15 primeras en orden; las sobrantes sirven de reserva para "Cambiar".
+  banco = datos.preguntas.slice(PREMIOS.length);
+  nivel = 0; comodines = { c50:true, cpub:true, ccam:true };
+  ["c50","cpub","ccam"].forEach(c => $(c).disabled = false);
+  $("bInicio").classList.add("oculto"); $("bRetirar").classList.remove("oculto");
+  mostrar("juego"); cargarPregunta(datos.preguntas[0]);
+}
+
+function cargarPregunta(q) {
+  actual = q; bloqueado = false;
+  $("texto").textContent = q.p;
+  $("opciones").innerHTML = q.o.map((t,i) => `<button class="opcion" data-i="${i}" onclick="responder(${i})"><b>${LETRAS[i]}:</b>${escapar(t)}</button>`).join("");
+  $("barras").classList.add("oculto"); $("info").textContent = ""; $("bSig").classList.add("oculto");
+  pintarEscalera();
+}
+
+function pintarEscalera() {
+  $("escalera").innerHTML = PREMIOS.map((p,i) =>
+    `<li class="${SEGUROS.includes(i)?"seguro":""} ${i===nivel?"actual":""} ${i<nivel?"pasada":""}"><span>${i+1}</span><span>$ ${p}</span></li>`).join("");
+}
+
+function botones() { return [...document.querySelectorAll(".opcion")]; }
+
+function responder(i) {
+  if (bloqueado) return; bloqueado = true;
+  const b = botones(); b[i].classList.add("elegida"); $("info").textContent = "¿Respuesta final?…";
+  setTimeout(() => {
+    b[actual.c].classList.remove("elegida"); b[actual.c].classList.add("correcta");
+    if (i === actual.c) {
+      if (nivel === PREMIOS.length - 1) return fin(`🏆 ¡FELICITACIONES! Ganaste $ ${PREMIOS[nivel]}`);
+      $("info").textContent = `✅ ¡Correcto! Llevas $ ${PREMIOS[nivel]}`;
+      $("bSig").classList.remove("oculto");
+    } else {
+      b[i].classList.remove("elegida"); b[i].classList.add("mala");
+      const seguro = SEGUROS.filter(s => s < nivel).pop();
+      fin(`❌ Incorrecto. La respuesta era ${LETRAS[actual.c]}. Te llevas $ ${seguro === undefined ? "0" : PREMIOS[seguro]}`);
+    }
+  }, 1500);
+}
+
+function siguiente() { nivel++; cargarPregunta(datos.preguntas[nivel]); }
+function retirarse() {
+  if (bloqueado && $("bSig").classList.contains("oculto")) return;
+  bloqueado = true;
+  botones()[actual.c].classList.add("correcta");
+  fin(`🏳 Te retiraste con $ ${nivel === 0 ? "0" : PREMIOS[$("bSig").classList.contains("oculto") ? nivel-1 : nivel]}`);
+}
+function fin(msg) {
+  bloqueado = true; $("info").innerHTML = `<b style="font-size:1.2rem">${msg}</b>`;
+  $("bSig").classList.add("oculto"); $("bRetirar").classList.add("oculto"); $("bInicio").classList.remove("oculto");
+}
+
+function usar(c) { comodines[c] = false; $(c).disabled = true; }
+function cincuenta() {
+  if (bloqueado || !comodines.c50) return; usar("c50");
+  const malas = [0,1,2,3].filter(i => i !== actual.c).sort(() => Math.random()-.5).slice(0,2);
+  malas.forEach(i => botones()[i].classList.add("oculta"));
+}
+function publico() {
+  if (bloqueado || !comodines.cpub) return; usar("cpub");
+  const vis = [0,1,2,3].filter(i => !botones()[i].classList.contains("oculta"));
+  const acierto = Math.random() < 0.85 - nivel * 0.025; // el público se equivoca más en preguntas difíciles
+  const favorita = acierto ? actual.c : vis.filter(i => i !== actual.c)[Math.floor(Math.random()*(vis.length-1))];
+  let votos = {}, resto = 100, base = 51 + Math.floor(Math.random()*25);
+  votos[favorita] = base; resto -= base;
+  const otras = vis.filter(i => i !== favorita);
+  otras.forEach((i,k) => { const v = k === otras.length-1 ? resto : Math.floor(Math.random()*resto); votos[i] = v; resto -= v; });
+  $("barras").innerHTML = [0,1,2,3].map(i => {
+    const v = votos[i] || 0;
+    return `<div class="barra"><small>${v}%</small><div style="height:${v}px"></div><b>${LETRAS[i]}</b></div>`;
+  }).join("");
+  $("barras").classList.remove("oculto");
+}
+function cambiar() {
+  if (bloqueado || !comodines.ccam) return;
+  if (!banco.length) { $("info").textContent = "No hay preguntas de reserva. Agrega más de 15 en el editor."; return; }
+  usar("ccam"); cargarPregunta(banco.splice(Math.floor(Math.random()*banco.length),1)[0]);
+}
+
+function escapar(s) { return String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])); }
+
+/* ---------- Editor ---------- */
+let borrador;
+function abrirEditor() {
+  borrador = JSON.parse(JSON.stringify(datos));
+  $("edTitulo").value = borrador.titulo; $("edMsg").textContent = "";
+  pintarLista(); mostrar("editor");
+}
+function leerLista() {
+  borrador.titulo = $("edTitulo").value.trim() || TITULO;
+  document.querySelectorAll("#lista .item").forEach((el,n) => {
+    const q = borrador.preguntas[n];
+    q.p = el.querySelector(".tp").value;
+    q.o = [...el.querySelectorAll(".to")].map(x => x.value);
+    q.c = +el.querySelector("input[type=radio]:checked").value;
+  });
+}
+function pintarLista() {
+  $("lista").innerHTML = borrador.preguntas.map((q,n) => `
+    <div class="item">
+      <div class="cab"><b>${n+1}. ${n < PREMIOS.length ? "$ " + PREMIOS[n] : "Reserva (para Cambiar)"}</b>
+        <span><button class="btn sec" onclick="mover(${n},-1)">↑</button> <button class="btn sec" onclick="mover(${n},1)">↓</button> <button class="btn sec" onclick="quitar(${n})">🗑</button></span></div>
+      <textarea class="tp" rows="2" placeholder="Pregunta">${escapar(q.p)}</textarea>
+      <div class="fila">${q.o.map((o,i) => `
+        <label><input type="radio" name="c${n}" value="${i}" ${q.c===i?"checked":""}> ${LETRAS[i]}</label>
+        <input class="to" value="${escapar(o)}" placeholder="Opción ${LETRAS[i]}">`).join("")}</div>
+    </div>`).join("");
+}
+function agregar() { leerLista(); borrador.preguntas.push({p:"",o:["","","",""],c:0}); pintarLista(); }
+function quitar(n) { leerLista(); if (confirm("¿Borrar esta pregunta?")) { borrador.preguntas.splice(n,1); pintarLista(); } }
+function mover(n,d) { leerLista(); const m=n+d; if (m<0||m>=borrador.preguntas.length) return;
+  [borrador.preguntas[n],borrador.preguntas[m]]=[borrador.preguntas[m],borrador.preguntas[n]]; pintarLista(); }
+function validar() {
+  const mal = borrador.preguntas.findIndex(q => !q.p.trim() || q.o.some(o => !o.trim()));
+  if (mal >= 0) { $("edMsg").textContent = `⚠ La pregunta ${mal+1} tiene campos vacíos.`; return false; }
+  return true;
+}
+function guardar() {
+  leerLista(); if (!validar()) return;
+  localStorage.setItem(CLAVE, JSON.stringify(borrador)); datos = borrador;
+  $("titulo").textContent = datos.titulo;
+  $("edMsg").textContent = `✅ Guardado (${datos.preguntas.length} preguntas)` + (datos.preguntas.length < 15 ? " — faltan preguntas para jugar (mínimo 15)." : ".");
+}
+function exportar() {
+  leerLista();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(borrador,null,2)],{type:"application/json"}));
+  a.download = "preguntas-millonario.json"; a.click();
+}
+function importar(input) {
+  const f = input.files[0]; if (!f) return;
+  f.text().then(t => {
+    try { const d = JSON.parse(t); if (!Array.isArray(d.preguntas)) throw 0;
+      borrador = { titulo: d.titulo || TITULO, preguntas: d.preguntas }; $("edTitulo").value = borrador.titulo; pintarLista();
+      $("edMsg").textContent = "Archivo cargado. Pulsa Guardar para quedarte con él.";
+    } catch(e) { $("edMsg").textContent = "⚠ Ese archivo no tiene el formato correcto."; }
+    input.value = "";
+  });
+}
+function restaurar() {
+  if (!confirm("¿Volver a las preguntas originales? Se perderán tus cambios.")) return;
+  localStorage.removeItem(CLAVE); datos = cargarDatos(); abrirEditor();
+}
+</script>
+</body>
+</html>
